@@ -2854,8 +2854,90 @@ function searchKeyword(keyword) {
     }
 }
 
+// =============================================================================
+// HERO SLIDESHOW LOGIC
+// =============================================================================
+let currentHeroSlide = 0;
+let heroSlideTimer = null;
+
+function showHeroSlide(index) {
+    const slides = document.querySelectorAll('.hero-slide');
+    const dots = document.querySelectorAll('.hero-slide-dots .dot');
+    if (!slides || slides.length === 0) return;
+
+    if (index >= slides.length) currentHeroSlide = 0;
+    else if (index < 0) currentHeroSlide = slides.length - 1;
+    else currentHeroSlide = index;
+
+    slides.forEach((slide, idx) => {
+        slide.classList.toggle('active', idx === currentHeroSlide);
+    });
+
+    if (dots && dots.length > 0) {
+        dots.forEach((dot, idx) => {
+            dot.classList.toggle('active', idx === currentHeroSlide);
+        });
+    }
+}
+
+function changeHeroSlide(direction) {
+    showHeroSlide(currentHeroSlide + direction);
+    resetHeroSlideTimer();
+}
+
+function setHeroSlide(index) {
+    showHeroSlide(index);
+    resetHeroSlideTimer();
+}
+
+function startHeroSlideTimer() {
+    stopHeroSlideTimer();
+    heroSlideTimer = setInterval(() => {
+        showHeroSlide(currentHeroSlide + 1);
+    }, 2500);
+}
+
+function stopHeroSlideTimer() {
+    if (heroSlideTimer) {
+        clearInterval(heroSlideTimer);
+        heroSlideTimer = null;
+    }
+}
+
+function resetHeroSlideTimer() {
+    stopHeroSlideTimer();
+    startHeroSlideTimer();
+}
+
+function initHeroSlideshow() {
+    const container = document.getElementById('hero-slideshow');
+    if (!container) return;
+
+    container.addEventListener('mouseenter', stopHeroSlideTimer);
+    container.addEventListener('mouseleave', startHeroSlideTimer);
+
+    // Touch swipe support for mobile
+    let touchStartX = 0;
+    let touchEndX = 0;
+    container.addEventListener('touchstart', (e) => {
+        touchStartX = e.changedTouches[0].screenX;
+    }, { passive: true });
+    container.addEventListener('touchend', (e) => {
+        touchEndX = e.changedTouches[0].screenX;
+        if (touchEndX < touchStartX - 40) {
+            changeHeroSlide(1);
+        } else if (touchEndX > touchStartX + 40) {
+            changeHeroSlide(-1);
+        }
+    }, { passive: true });
+
+    startHeroSlideTimer();
+}
+
 // INITIALIZATION
 document.addEventListener('DOMContentLoaded', () => {
+    initHeroSlideshow();
+
     // Categories chip listeners
     document.querySelectorAll('.cat-chip').forEach(chip => {
         chip.addEventListener('click', (e) => {

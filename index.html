@@ -176,7 +176,48 @@
                 </div>
             </div>
             <div class="hero-image-wrapper">
-                <img src="assets/images/QAIE7805.WEBP" alt="HIULY Flower Marketplace Hero">
+                <div class="hero-slideshow-container" id="hero-slideshow">
+                    <div class="hero-slides-track">
+                        <div class="hero-slide active">
+                            <img src="assets/images/QAIE7805.WEBP" alt="Bó Hoa Mẫu Đơn & Hồng Pastel Lãng Mạn">
+                            <div class="slide-caption-tag">🌸 Mẫu Đơn & Hồng Pastel Sang Trọng</div>
+                        </div>
+                        <div class="hero-slide">
+                            <img src="assets/images/AWRF2848.WEBP" alt="Bó Hoa Hồng Đỏ Nhung Ecuador Meet Flora">
+                            <div class="slide-caption-tag">🌹 Hồng Đỏ Ecuador Tình Yêu Vĩnh Cửu</div>
+                        </div>
+                        <div class="hero-slide">
+                            <img src="assets/images/APVR7399.WEBP" alt="Giỏ Gỗ Hoa Khai Trương Hưng Thịnh Phát Tài">
+                            <div class="slide-caption-tag">🌻 Khai Trương Hưng Thịnh Phát Tài</div>
+                        </div>
+                        <div class="hero-slide">
+                            <img src="assets/images/ALYN0242.WEBP" alt="Bó Hoa Thược Dược Mùa Thu & Lan Vũ Nữ Hoàng Kim">
+                            <div class="slide-caption-tag">🌷 Thược Dược & Lan Vũ Nữ Hoàng Kim</div>
+                        </div>
+                        <div class="hero-slide">
+                            <img src="assets/images/BADA1113.WEBP" alt="Bó Hoa Hồng Tỉ Muội & Cúc Tsubaki Rực Rỡ">
+                            <div class="slide-caption-tag">💐 Hoa Tươi Thiết Kế Nghệ Thuật</div>
+                        </div>
+                    </div>
+
+                    <!-- Slide Navigation Arrows -->
+                    <button type="button" class="hero-slide-btn prev" onclick="changeHeroSlide(-1)" aria-label="Bó hoa trước">
+                        <i data-lucide="chevron-left"></i>
+                    </button>
+                    <button type="button" class="hero-slide-btn next" onclick="changeHeroSlide(1)" aria-label="Bó hoa tiếp theo">
+                        <i data-lucide="chevron-right"></i>
+                    </button>
+
+                    <!-- Slide Indicators / Dots -->
+                    <div class="hero-slide-dots" id="hero-slide-dots">
+                        <span class="dot active" onclick="setHeroSlide(0)"></span>
+                        <span class="dot" onclick="setHeroSlide(1)"></span>
+                        <span class="dot" onclick="setHeroSlide(2)"></span>
+                        <span class="dot" onclick="setHeroSlide(3)"></span>
+                        <span class="dot" onclick="setHeroSlide(4)"></span>
+                    </div>
+                </div>
+
                 <div class="floating-badge">
                     <i data-lucide="clock" class="badge-icon"></i>
                     <div>
@@ -216,7 +257,7 @@
         <main class="shop-catalog" id="shop-section">
             <div class="catalog-header">
                 <div>
-                    <h2>💐 Danh Sách Hoa Tươi Đa Cửa Hàng (36 Mẫu Nghệ Thuật)</h2>
+                    <h2>💐 Danh Sách Hoa Tươi Đa Cửa Hàng</h2>
                     <p style="color:#64748b; font-size:13px; margin-top:4px;">Phân phối độc quyền từ 15 Tiệm hoa đối tác tại Hà Nội & vùng lân cận (< 80km)</p>
                 </div>
                 <div class="filter-controls">
@@ -551,6 +592,211 @@
             </div>
         </div>
     </div>
+
+    <!-- =======================================================================
+         PHẦN 4.5: SITE FOOTER - THÔNG TIN SÀN HIULY, CAM KẾT, LỜI HỨA, GIỚI THIỆU
+         ======================================================================= -->
+    <footer class="site-footer">
+        <!-- 1. THANH CAM KẾT & LỜI HỨA VÀNG TỪ SÀN HIULY (PERKS BAR) -->
+        <div class="footer-perks-bar">
+            <div class="footer-perks-container">
+                <div class="perk-item">
+                    <div class="perk-icon-wrapper">
+                        <i data-lucide="flower-2"></i>
+                    </div>
+                    <div class="perk-text">
+                        <strong>100% Hoa Tươi Cắt Cành Trong Ngày</strong>
+                        <p>Tuyển chọn từ Đà Lạt & vườn nhập khẩu cao cấp, giữ tươi bền lâu trên 3 - 5 ngày.</p>
+                    </div>
+                </div>
+
+                <div class="perk-item">
+                    <div class="perk-icon-wrapper">
+                        <i data-lucide="zap"></i>
+                    </div>
+                    <div class="perk-text">
+                        <strong>Giao Hỏa Tốc 45 Phút - 2 Giờ</strong>
+                        <p>Tự động ghép đơn từ Tiệm hoa đối tác gần bạn nhất trong bán kính &lt;80km.</p>
+                    </div>
+                </div>
+
+                <div class="perk-item">
+                    <div class="perk-icon-wrapper">
+                        <i data-lucide="camera"></i>
+                    </div>
+                    <div class="perk-text">
+                        <strong>Chụp Ảnh Thực Tế Trước Khi Giao</strong>
+                        <p>Florist chụp ảnh thật gửi bạn duyệt qua Zalo, bạn hoàn toàn hài lòng mới bắt đầu ship.</p>
+                    </div>
+                </div>
+
+                <div class="perk-item">
+                    <div class="perk-icon-wrapper">
+                        <i data-lucide="shield-check"></i>
+                    </div>
+                    <div class="perk-text">
+                        <strong>Cam Kết Đổi Trả & Đền Bù 100%</strong>
+                        <p>Hoàn tiền 100% hoặc cắm mới ngay nếu hoa hỏng, dập cánh hoặc giao trễ sự kiện.</p>
+                    </div>
+                </div>
+
+                <div class="perk-item">
+                    <div class="perk-icon-wrapper">
+                        <i data-lucide="gift"></i>
+                    </div>
+                    <div class="perk-text">
+                        <strong>Tặng Miễn Phí Thiệp & Banner</strong>
+                        <p>In thông điệp chúc mừng nắn nót, trang trọng phù hợp theo từng chủ đề trao gửi.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 2. NỘI DUNG CHÍNH CHÂN TRANG (4 CỘT) -->
+        <div class="footer-main-container">
+            <div class="footer-grid">
+                <!-- Cột 1: Giới thiệu Sàn & Lời hứa thương hiệu -->
+                <div class="footer-col col-brand">
+                    <div class="footer-brand-header">
+                        <div class="footer-brand-logo">🌸 HIULY</div>
+                        <span class="footer-brand-sub">Sàn Thương Mại Điện Tử Hoa Tươi Thủ Đô Hà Nội</span>
+                    </div>
+
+                    <p class="footer-about-text">
+                        <strong>HIULY (hiuuly)</strong> là sàn thương mại điện tử hoa tươi tiên phong kết nối trực tiếp hơn <strong>15+ Tiệm hoa nghệ thuật uy tín hàng đầu</strong> tại Hà Nội và các vùng lân cận (&lt;80km). Ứng dụng công nghệ định vị GPS thông minh giúp hoa tươi trao tận tay người nhận chỉ trong 45 phút – 2 giờ, vẹn nguyên hương sắc và tình cảm chân thành.
+                    </p>
+
+                    <div class="footer-promise-box">
+                        <div class="promise-title">
+                            <i data-lucide="heart-handshake"></i>
+                            <span>Lời Hứa & Sứ Mệnh HIULY:</span>
+                        </div>
+                        <p class="promise-content">
+                            “Mỗi bó hoa là một tác phẩm nghệ thuật, mỗi đơn hàng là một niềm tin được nâng niu trọn vẹn. HIULY không chỉ giao hoa – chúng tôi cùng bạn thắp sáng những khoảnh khắc yêu thương, tri ân và hạnh phúc đong đầy.”
+                        </p>
+                    </div>
+
+                    <div class="footer-social-section">
+                        <span class="social-label">Kết nối cùng HIULY:</span>
+                        <div class="footer-social-links">
+                            <a href="javascript:void(0)" class="social-btn fb" title="Facebook HIULY"><i data-lucide="facebook"></i></a>
+                            <a href="javascript:void(0)" class="social-btn ig" title="Instagram HIULY"><i data-lucide="instagram"></i></a>
+                            <a href="javascript:void(0)" class="social-btn chat" onclick="openModal('florist-chat-modal')" title="Chat Trực Tuyến"><i data-lucide="message-circle"></i></a>
+                            <a href="javascript:void(0)" class="social-btn yt" title="Youtube Video Cắm Hoa"><i data-lucide="youtube"></i></a>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Cột 2: Danh mục hoa & Hệ thống tiệm hoa đối tác -->
+                <div class="footer-col">
+                    <h3 class="footer-heading">
+                        <i data-lucide="sparkles"></i> Mẫu Hoa & Dịch Vụ
+                    </h3>
+                    <ul class="footer-links">
+                        <li><a href="javascript:void(0)" onclick="navigateTo('home'); scrollToShop();">🌹 Hoa Sinh Nhật Nghệ Thuật</a></li>
+                        <li><a href="javascript:void(0)" onclick="navigateTo('home'); scrollToShop();">🌻 Kệ Hoa & Giỏ Khai Trương</a></li>
+                        <li><a href="javascript:void(0)" onclick="navigateTo('home'); scrollToShop();">❤️ Hoa Tình Yêu & Kỷ Niệm</a></li>
+                        <li><a href="javascript:void(0)" onclick="navigateTo('home'); scrollToShop();">🪷 Lan Hồ Điệp Đại Sảnh VIP</a></li>
+                        <li><a href="javascript:void(0)" onclick="navigateTo('home'); scrollToShop();">🧺 Giỏ Hoa Mây & Hộp Hoa Cao Cấp</a></li>
+                        <li><a href="javascript:void(0)" onclick="openModal('florist-chat-modal')">💬 Thiết Kế Hoa Tone Màu Riêng</a></li>
+                        <li><a href="javascript:void(0)" onclick="claimWelcomeVoucher()">🎁 Nhận Voucher Giảm 10% Toàn Sàn</a></li>
+                    </ul>
+
+                    <div class="partner-florists-box">
+                        <span class="partner-title">💐 Mạng Lưới 15+ Tiệm Hoa Đối Tác:</span>
+                        <p class="partner-list">Mộc Florist • HiuLy Signature • Tiệm Hoa Tháng Tư • Bloom Art • Fleur De Paris • May Florist • La Rose Boutique...</p>
+                    </div>
+                </div>
+
+                <!-- Cột 3: Cam kết chất lượng & Chính sách sàn -->
+                <div class="footer-col">
+                    <h3 class="footer-heading">
+                        <i data-lucide="shield-alert"></i> Cam Kết & Chính Sách
+                    </h3>
+                    <ul class="footer-links policy-links">
+                        <li><a href="javascript:void(0)"><i data-lucide="check"></i> Cam kết 100% hoa tươi mới trong ngày</a></li>
+                        <li><a href="javascript:void(0)"><i data-lucide="check"></i> Gửi ảnh chụp thật trước khi xuất đơn</a></li>
+                        <li><a href="javascript:void(0)"><i data-lucide="check"></i> Đổi trả & hoàn tiền 100% nếu hoa hỏng</a></li>
+                        <li><a href="javascript:void(0)"><i data-lucide="check"></i> Cam kết giao hỏa tốc đúng hẹn sự kiện</a></li>
+                        <li><a href="javascript:void(0)"><i data-lucide="check"></i> Chính sách bảo mật thông tin khách hàng</a></li>
+                        <li><a href="javascript:void(0)"><i data-lucide="check"></i> Hướng dẫn đặt hàng & thanh toán VietQR</a></li>
+                        <li><a href="javascript:void(0)"><i data-lucide="check"></i> Quy chế bảo vệ người mua sàn HIULY</a></li>
+                    </ul>
+
+                    <div class="trust-badge-card">
+                        <div class="trust-icon"><i data-lucide="award"></i></div>
+                        <div class="trust-text">
+                            <strong>Bảo Hiểm Đơn Hàng Hoa Tươi</strong>
+                            <p>Đảm bảo quyền lợi khách hàng 100% trong mọi trường hợp phát sinh.</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Cột 4: Thông tin liên hệ & Kênh thanh toán -->
+                <div class="footer-col col-contact">
+                    <h3 class="footer-heading">
+                        <i data-lucide="phone"></i> Thông Tin Shop & Hỗ Trợ
+                    </h3>
+
+                    <div class="contact-info-list">
+                        <div class="contact-item">
+                            <i data-lucide="phone-call" class="c-icon"></i>
+                            <div>
+                                <span class="c-label">Hotline CSKH & Giao Gấp 24/7:</span>
+                                <a href="tel:19006868" class="c-value hotline-link">1900 6868 - 0988.888.999</a>
+                            </div>
+                        </div>
+
+                        <div class="contact-item">
+                            <i data-lucide="mail" class="c-icon"></i>
+                            <div>
+                                <span class="c-label">Email Tiếp Nhận & Hợp Tác:</span>
+                                <span class="c-value">cskh@hiuly.vn • hoptac@hiuly.vn</span>
+                            </div>
+                        </div>
+
+                        <div class="contact-item">
+                            <i data-lucide="map-pin" class="c-icon"></i>
+                            <div>
+                                <span class="c-label">Trụ Sở Điều Phối Trung Tâm:</span>
+                                <span class="c-value">Tòa Nhà HIULY, Phố Tràng Tiền, Quận Hoàn Kiếm, Hà Nội</span>
+                            </div>
+                        </div>
+
+                        <div class="contact-item">
+                            <i data-lucide="clock" class="c-icon"></i>
+                            <div>
+                                <span class="c-label">Thời Gian Phục Vụ:</span>
+                                <span class="c-value">06:30 - 22:30 (Mở cửa tất cả các ngày, kể cả Lễ & Tết)</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="payment-methods-box">
+                        <span class="pay-title">Phương Thức Thanh Toán Sàn:</span>
+                        <div class="pay-tags">
+                            <span class="pay-tag"><i data-lucide="qr-code"></i> Quét VietQR Napas247</span>
+                            <span class="pay-tag"><i data-lucide="credit-card"></i> Chuyển Khoản Mọi NH</span>
+                            <span class="pay-tag"><i data-lucide="banknote"></i> Tiền Mặt (COD)</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 3. BẢN QUYỀN & CHÂN TRANG CUỐI -->
+        <div class="footer-bottom-bar">
+            <div class="footer-bottom-container">
+                <div class="copyright-text">
+                    © 2026 <strong>HIULY (hiuuly)</strong> - Sàn Thương Mại Điện Tử Hoa Tươi Thủ Đô Hà Nội. Nền tảng điều phối đa tiệm hoa nghệ thuật. Mọi quyền được bảo lưu.
+                </div>
+                <div class="bottom-badges">
+                    <span class="cert-badge"><i data-lucide="shield-check"></i> 100% Giao Dịch An Toàn</span>
+                    <span class="cert-badge"><i data-lucide="heart"></i> Kết Nối Bằng Cả Trái Tim</span>
+                </div>
+            </div>
+        </div>
+    </footer>
 
     <!-- =======================================================================
          PHẦN 5: POPUP CHÀO MỪNG & TẶNG VOUCHER 10% CHO NGƯỜI DÙNG MỚI
