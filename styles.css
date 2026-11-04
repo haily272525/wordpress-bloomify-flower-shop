@@ -3226,5 +3226,513 @@ input:checked + .slider:before {
     }
 }
 
+/* =============================================================================
+   ADVANCED E-COMMERCE ENHANCEMENTS (HỌC VIỆN NGÂN HÀNG - ĐIỂM NÂNG CAO +1.0)
+   ============================================================================= */
+
+/* 1. Header Actions (Wishlist & Notifications) */
+.header-action-group {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.shopee-wishlist-btn {
+    background: transparent;
+    border: none;
+    color: #ffffff;
+    cursor: pointer;
+    position: relative;
+    padding: 6px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: transform 0.2s ease;
+}
+
+.shopee-wishlist-btn:hover {
+    transform: scale(1.1);
+    color: #fda4af;
+}
+
+.wishlist-badge {
+    background: #f43f5e !important;
+}
+
+.notif-dot {
+    position: absolute;
+    top: 2px;
+    right: -4px;
+    width: 8px;
+    height: 8px;
+    background: #fbbf24;
+    border-radius: 50%;
+}
+
+.notif-dropdown {
+    position: absolute;
+    top: 26px;
+    right: 0;
+    width: 320px;
+    background: #ffffff;
+    border: 1px solid #e2e8f0;
+    border-radius: 12px;
+    box-shadow: 0 10px 25px rgba(0,0,0,0.15);
+    z-index: 1000;
+    overflow: hidden;
+    color: #1e293b;
+}
+
+.notif-header {
+    background: #fff1f2;
+    padding: 10px 14px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    border-bottom: 1px solid #fecdd3;
+    font-size: 13px;
+    color: #881337;
+}
+
+.notif-list {
+    max-height: 280px;
+    overflow-y: auto;
+}
+
+.notif-item {
+    padding: 10px 14px;
+    border-bottom: 1px solid #f1f5f9;
+    font-size: 12px;
+    transition: background 0.2s ease;
+}
+
+.notif-item:hover {
+    background: #fafaf9;
+}
+
+.notif-item.unread {
+    background: #fff8f8;
+}
+
+.notif-item strong {
+    display: block;
+    color: #0f172a;
+    margin-bottom: 2px;
+}
+
+.notif-item p {
+    color: #64748b;
+    margin: 0;
+    line-height: 1.35;
+}
+
+.notif-item small {
+    color: #94a3b8;
+    font-size: 10.5px;
+}
+
+/* 2. Search Autocomplete Suggestions */
+.search-autocomplete-box {
+    position: absolute;
+    top: calc(100% + 4px);
+    left: 0;
+    right: 0;
+    background: #ffffff;
+    border-radius: 12px;
+    box-shadow: 0 10px 25px rgba(0,0,0,0.12);
+    border: 1px solid #e2e8f0;
+    z-index: 999;
+    overflow: hidden;
+    max-height: 320px;
+    overflow-y: auto;
+}
+
+.ac-item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 10px 16px;
+    cursor: pointer;
+    border-bottom: 1px solid #f8fafc;
+    transition: background 0.15s ease;
+    font-size: 13px;
+    color: #334155;
+}
+
+.ac-item:hover {
+    background: #fff1f2;
+    color: #e11d48;
+}
+
+.ac-item i {
+    width: 14px;
+    height: 14px;
+    color: #94a3b8;
+}
+
+/* 3. Flash Sale Banner */
+.flash-sale-banner {
+    max-width: 1240px;
+    margin: 20px auto 10px auto;
+    background: linear-gradient(135deg, #881337 0%, #be185d 50%, #e11d48 100%);
+    border-radius: 16px;
+    padding: 16px 24px;
+    color: #ffffff;
+    box-shadow: 0 10px 25px rgba(225, 29, 72, 0.2);
+}
+
+.flash-sale-container {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 14px;
+}
+
+.fs-title-box {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    flex-wrap: wrap;
+}
+
+.fs-badge {
+    background: #facc15;
+    color: #881337;
+    font-size: 14px;
+    font-weight: 900;
+    padding: 6px 14px;
+    border-radius: 8px;
+    letter-spacing: 0.5px;
+    box-shadow: 0 4px 10px rgba(0,0,0,0.15);
+}
+
+.fs-sub {
+    font-size: 13.5px;
+    font-weight: 600;
+    color: #ffe4e6;
+}
+
+.fs-timer-box {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.fs-timer-label {
+    font-size: 13px;
+    font-weight: 700;
+    color: #fbcfe8;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.fs-timer {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+}
+
+.t-box {
+    background: #0f172a;
+    color: #ffffff;
+    font-size: 15px;
+    font-weight: 800;
+    padding: 6px 10px;
+    border-radius: 8px;
+    min-width: 32px;
+    text-align: center;
+    box-shadow: inset 0 2px 4px rgba(0,0,0,0.4);
+}
+
+.t-sep {
+    font-weight: 900;
+    color: #facc15;
+}
+
+/* 4. PDP Low Stock Alert & Add-ons */
+.low-stock-alert {
+    background: #fff1f2;
+    border: 1px solid #fecdd3;
+    border-radius: 8px;
+    padding: 8px 12px;
+    margin-bottom: 12px;
+    font-size: 12.5px;
+    color: #9f1239;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.pdp-addons-section {
+    background: #fafaf9;
+    border: 1px solid #e7e5e4;
+    border-radius: 12px;
+    padding: 14px;
+    margin: 16px 0;
+}
+
+.addons-title {
+    display: block;
+    font-size: 13px;
+    font-weight: 700;
+    color: #292524;
+    margin-bottom: 10px;
+}
+
+.addons-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+}
+
+@media (max-width: 600px) {
+    .addons-grid {
+        grid-template-columns: 1fr;
+    }
+}
+
+.addon-item {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    background: #ffffff;
+    border: 1px solid #d6d3d1;
+    border-radius: 8px;
+    padding: 8px 10px;
+    cursor: pointer;
+    transition: all 0.2s ease;
+}
+
+.addon-item:hover {
+    border-color: #e11d48;
+    background: #fff1f2;
+}
+
+.addon-info {
+    display: flex;
+    flex-direction: column;
+}
+
+.addon-name {
+    font-size: 12px;
+    font-weight: 600;
+    color: #1e293b;
+}
+
+.addon-price {
+    font-size: 11px;
+    font-weight: 700;
+    color: #e11d48;
+}
+
+.pdp-actions-sub {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-top: 14px;
+    padding-top: 12px;
+    border-top: 1px dashed #e2e8f0;
+}
+
+.btn-pdp-wishlist {
+    background: #fff;
+    border: 1px solid #cbd5e1;
+    border-radius: 20px;
+    padding: 6px 14px;
+    font-size: 12.5px;
+    font-weight: 600;
+    color: #475569;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    cursor: pointer;
+    transition: all 0.2s ease;
+}
+
+.btn-pdp-wishlist:hover, .btn-pdp-wishlist.active {
+    background: #fff1f2;
+    border-color: #f43f5e;
+    color: #e11d48;
+}
+
+.btn-pdp-wishlist.active i {
+    fill: #e11d48;
+}
+
+.pdp-social-share {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 12px;
+    color: #64748b;
+}
+
+.btn-share-icon {
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    background: #f1f5f9;
+    border: 1px solid #cbd5e1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    color: #334155;
+    transition: all 0.2s ease;
+}
+
+.btn-share-icon:hover {
+    background: #e11d48;
+    color: #fff;
+    border-color: #e11d48;
+}
+
+.btn-share-icon i {
+    width: 14px;
+    height: 14px;
+}
+
+/* 5. Checkout Reservation Timer */
+.checkout-reservation-timer {
+    background: #fff1f2;
+    border: 1px solid #fecdd3;
+    border-radius: 10px;
+    padding: 10px 14px;
+    margin-bottom: 14px;
+    font-size: 12.5px;
+    color: #9f1239;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.highlight-timer {
+    background: #e11d48;
+    color: #fff;
+    padding: 2px 6px;
+    border-radius: 4px;
+    font-weight: 800;
+}
+
+/* 6. Carrier Tracking Journey Timeline */
+.tracking-journey-timeline {
+    position: relative;
+    padding-left: 24px;
+    margin: 18px 0;
+}
+
+.tracking-journey-timeline::before {
+    content: '';
+    position: absolute;
+    top: 6px;
+    left: 8px;
+    bottom: 6px;
+    width: 2px;
+    background: #e2e8f0;
+}
+
+.journey-step {
+    position: relative;
+    padding-bottom: 16px;
+}
+
+.journey-step::before {
+    content: '';
+    position: absolute;
+    left: -20px;
+    top: 3px;
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    background: #cbd5e1;
+    border: 2px solid #fff;
+}
+
+.journey-step.done::before {
+    background: #10b981;
+}
+
+.journey-step.active::before {
+    background: #e11d48;
+    box-shadow: 0 0 0 3px rgba(225, 29, 72, 0.2);
+}
+
+.step-time {
+    font-size: 11px;
+    color: #94a3b8;
+    font-weight: 600;
+}
+
+.step-title {
+    font-size: 12.5px;
+    font-weight: 700;
+    color: #1e293b;
+    margin: 2px 0;
+}
+
+.step-desc {
+    font-size: 11.5px;
+    color: #64748b;
+    margin: 0;
+}
+
+/* 7. VAT Invoice Print layout */
+@media print {
+    body * {
+        visibility: hidden;
+    }
+    #vat-invoice-printable-area, #vat-invoice-printable-area * {
+        visibility: visible;
+    }
+    #vat-invoice-printable-area {
+        position: absolute;
+        left: 0;
+        top: 0;
+        width: 100%;
+    }
+}
+
+.vat-invoice-box {
+    border: 2px solid #881337;
+    border-radius: 12px;
+    padding: 24px;
+    background: #fff;
+    font-family: inherit;
+}
+
+.vat-invoice-header {
+    text-align: center;
+    border-bottom: 2px solid #881337;
+    padding-bottom: 14px;
+    margin-bottom: 16px;
+}
+
+.vat-invoice-header h2 {
+    color: #881337;
+    font-size: 22px;
+    font-weight: 900;
+    margin: 0 0 4px 0;
+}
+
+.vat-invoice-table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 16px 0;
+}
+
+.vat-invoice-table th, .vat-invoice-table td {
+    border: 1px solid #cbd5e1;
+    padding: 8px 10px;
+    font-size: 12px;
+}
+
+.vat-invoice-table th {
+    background: #f8fafc;
+    color: #1e293b;
+    font-weight: 700;
+}
+
 
 

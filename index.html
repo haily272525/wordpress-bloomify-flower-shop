@@ -4,6 +4,36 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>HIULY - Sàn Thương Mại Điện Tử Hoa Tươi Hà Nội & Bán Kính < 80KM</title>
+    <meta name="description" content="Sàn TMĐT hoa tươi nghệ thuật số 1 Thủ đô Hà Nội. Kết nối 15+ Florist hàng đầu, định vị GPS tiệm gần nhất giao hỏa tốc 45p - 2h, cam kết hoa tươi 100%.">
+    <meta name="keywords" content="hoa tươi hà nội, đặt hoa online, giao hoa hỏa tốc, sàn thương mại điện tử hoa tươi, hiuly, hiuuly, hoa sinh nhật, hoa khai trương">
+    <meta name="author" content="HIULY Flower Marketplace">
+    <meta property="og:title" content="HIULY - Sàn Thương Mại Điện Tử Hoa Tươi Nghệ Thuật Thủ Đô">
+    <meta property="og:description" content="Đặt hoa tươi hỏa tốc 45p - 2h từ 15+ Tiệm hoa nghệ thuật uy tín tại Hà Nội & vùng lân cận <80km.">
+    <meta property="og:type" content="website">
+    
+    <!-- Schema.org Product & Marketplace JSON-LD (Nâng cao 4.1.2) -->
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "WebSite",
+      "name": "HIULY Flower Marketplace",
+      "url": "https://hiuly.vn",
+      "potentialAction": {
+        "@type": "SearchAction",
+        "target": "https://hiuly.vn/?search={search_term_string}",
+        "query-input": "required name=search_term_string"
+      }
+    }
+    </script>
+
+    <!-- GA4 Ecommerce dataLayer Simulator (Nâng cao 4.1.2) -->
+    <script>
+      window.dataLayer = window.dataLayer || [];
+      function gtag(){ dataLayer.push(arguments); }
+      gtag('js', new Date());
+      gtag('config', 'G-HIULY2026', { 'send_page_view': true });
+    </script>
+
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -38,11 +68,28 @@
                 </div>
 
                 <div class="shopee-top-right">
-                    <a href="javascript:void(0)" class="shopee-top-link" onclick="showToast('Bạn chưa có thông báo mới')">
-                        <i data-lucide="bell" style="width:14px; height:14px;"></i> Thông Báo
+                    <!-- NOTIFICATION BELL WITH DROPDOWN (NÂNG CAO 3.6 - THÔNG BÁO ĐẨY) -->
+                    <div class="notif-wrapper" style="position:relative;">
+                        <a href="javascript:void(0)" class="shopee-top-link" onclick="toggleNotifDropdown()">
+                            <i data-lucide="bell" style="width:14px; height:14px;"></i> Thông Báo
+                            <span id="notif-dot-badge" class="notif-dot"></span>
+                        </a>
+                        <div id="notif-dropdown" class="notif-dropdown hidden">
+                            <div class="notif-header">
+                                <strong>🔔 Thông Báo Mới Nhất</strong>
+                                <small onclick="markAllNotifsRead()" style="cursor:pointer; color:#e11d48; font-weight:700;">Đã đọc</small>
+                            </div>
+                            <div class="notif-list" id="notif-list-container">
+                                <!-- Injected via JS -->
+                            </div>
+                        </div>
+                    </div>
+
+                    <a href="javascript:void(0)" class="shopee-top-link" onclick="openPrivacyModal()">
+                        <i data-lucide="shield-check" style="width:14px; height:14px;"></i> Quyền Riêng Tư (NĐ13)
                     </a>
-                    <a href="javascript:void(0)" class="shopee-top-link" onclick="showToast('Hotline hỗ trợ đặt hoa: 1900 8888 (8:00 - 22:00)')">
-                        <i data-lucide="help-circle" style="width:14px; height:14px;"></i> Hỗ Trợ
+                    <a href="javascript:void(0)" class="shopee-top-link" onclick="showToast('Hotline hỗ trợ đặt hoa: 1900 6868 (6:30 - 22:30)')">
+                        <i data-lucide="help-circle" style="width:14px; height:14px;"></i> Hỗ Trợ 24/7
                     </a>
                     <span style="opacity:0.3;">|</span>
                     <!-- AUTHENTICATION STATE (GUEST OR USER PROFILE DROPDOWN) -->
@@ -61,26 +108,35 @@
                     <span class="logo-icon">🌸</span>
                     <div class="logo-text">
                         <span class="brand-name">HIULY</span>
-                        <span class="brand-sub">Sàn Hoa Tươi </span>
+                        <span class="brand-sub">Sàn Hoa Tươi Thủ Đô</span>
                     </div>
                 </a>
 
-                <!-- Search Box Shopee Style -->
+                <!-- Search Box Shopee Style With Autocomplete (NÂNG CAO 4.2 - GỢI Ý TỪ KHÓA) -->
                 <div class="shopee-search-wrapper">
                     <div class="shopee-search-bar">
-                        <input type="text" id="search-input" placeholder="Tìm kiếm bó hoa hồng, hoa khai trương, lan hồ điệp, tên tiệm hoa..." onkeydown="if(event.key==='Enter') renderProducts(this.value)">
+                        <input type="text" id="search-input" placeholder="Tìm hoa hồng, khai trương, sinh nhật, tên tiệm hoa..." oninput="handleSearchAutocomplete(this.value)" onkeydown="if(event.key==='Enter') renderProducts(this.value)" onfocus="handleSearchAutocomplete(this.value)">
                         <button class="btn-shopee-search" onclick="renderProducts(document.getElementById('search-input').value)">
                             <i data-lucide="search" style="width:18px; height:18px;"></i>
                         </button>
                     </div>
-                    <div id="search-results" class="search-dropdown hidden"></div>
+                    <div id="search-autocomplete-box" class="search-autocomplete-box hidden"></div>
                 </div>
 
-                <!-- Shopping Cart Icon -->
-                <button class="shopee-cart-btn" id="btn-open-cart" title="Giỏ Hàng" onclick="toggleCartDrawer(true)">
-                    <i data-lucide="shopping-bag"></i>
-                    <span id="cart-count-badge" class="shopee-cart-badge">0</span>
-                </button>
+                <!-- Header Actions: Wishlist + Cart -->
+                <div class="header-action-group">
+                    <!-- Wishlist Button (NÂNG CAO 4.5.1 - DANH SÁCH YÊU THÍCH) -->
+                    <button class="shopee-wishlist-btn" id="btn-open-wishlist" title="Danh Sách Yêu Thích" onclick="openWishlistModal()">
+                        <i data-lucide="heart"></i>
+                        <span id="wishlist-count-badge" class="shopee-cart-badge wishlist-badge">0</span>
+                    </button>
+
+                    <!-- Shopping Cart Icon -->
+                    <button class="shopee-cart-btn" id="btn-open-cart" title="Giỏ Hàng" onclick="toggleCartDrawer(true)">
+                        <i data-lucide="shopping-bag"></i>
+                        <span id="cart-count-badge" class="shopee-cart-badge">0</span>
+                    </button>
+                </div>
             </div>
         </div>
     </header>
@@ -253,7 +309,27 @@
             </div>
         </section>
 
-        <!-- MAIN PRODUCT CATALOG (PRESERVED ALL 36 PRODUCTS IN 15 SHOPS) -->
+        <!-- FLASH SALE COUNTDOWN SECTION (NÂNG CAO 4.2: FLASH SALE THEO KHUNG GIỜ) -->
+        <section class="flash-sale-banner" id="flash-sale-section">
+            <div class="flash-sale-container">
+                <div class="fs-title-box">
+                    <div class="fs-badge">⚡ FLASH SALE GIỜ VÀNG</div>
+                    <span class="fs-sub">Hoa Tươi Cắt Sớm Hôm Nay • Giảm Đến 35% Số Lượng Có Hạn</span>
+                </div>
+                <div class="fs-timer-box">
+                    <span class="fs-timer-label"><i data-lucide="clock" style="width:14px; height:14px;"></i> Kết thúc sau:</span>
+                    <div class="fs-timer">
+                        <span class="t-box" id="fs-hour">02</span>
+                        <span class="t-sep">:</span>
+                        <span class="t-box" id="fs-min">45</span>
+                        <span class="t-sep">:</span>
+                        <span class="t-box" id="fs-sec">30</span>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- MAIN PRODUCT CATALOG (ALL 495 UNIQUE FLOWER PRODUCTS ACROSS 15 SHOPS) -->
         <main class="shop-catalog" id="shop-section">
             <div class="catalog-header">
                 <div>
@@ -272,7 +348,7 @@
             </div>
 
             <div class="product-grid" id="product-grid-container">
-                <!-- 36 Products Injected dynamically with Shop name, Mall badge, Distance, Visit shop -->
+                <!-- 495 Unique Products Injected dynamically with Shop name, Mall badge, Distance, Visit shop -->
             </div>
         </main>
     </div>
@@ -435,6 +511,12 @@
                             <span class="save-tag" id="pdp-save-tag">Tiết Kiệm 20%</span>
                         </div>
 
+                        <!-- LOW STOCK ALERT (NÂNG CAO 4.5.3: CẢNH BÁO TỒN KHO THẤP) -->
+                        <div class="low-stock-alert">
+                            <i data-lucide="flame" style="color:#e11d48; width:16px; height:16px;"></i>
+                            <span>⚡ <strong>Cháy hàng:</strong> Chỉ còn <strong id="pdp-stock-count">2</strong> bó hoa tươi sớm nay!</span>
+                        </div>
+
                         <!-- Meaning & Guarantee -->
                         <div class="product-meaning">
                             <h4>🌸 Ý Nghĩa Sản Phẩm & Nghệ Thuật Cắm Hoa:</h4>
@@ -465,6 +547,41 @@
                             <textarea id="pdp-card-text" placeholder="Ví dụ: Chúc mừng sinh nhật em yêu! Tuổi mới luôn rạng rỡ và hạnh phúc nhé... ❤️"></textarea>
                         </div>
 
+                        <!-- ADD-ONS COMBO (NÂNG CAO 4.2: COMBO MUA KÈM DEAL SỐC) -->
+                        <div class="pdp-addons-section">
+                            <label class="addons-title">🎁 Mua Kèm Quà Tặng Deal Sốc (Ưu đãi đặc quyền):</label>
+                            <div class="addons-grid">
+                                <label class="addon-item">
+                                    <input type="checkbox" class="addon-check" data-name="Thiệp Gỗ Khắc Laser VIP" data-price="20000" onchange="calculatePdpPrice()">
+                                    <div class="addon-info">
+                                        <span class="addon-name">💌 Thiệp Gỗ Khắc Laser VIP</span>
+                                        <span class="addon-price">+20.000₫</span>
+                                    </div>
+                                </label>
+                                <label class="addon-item">
+                                    <input type="checkbox" class="addon-check" data-name="Gấu Bông Tốt Nghiệp Mini" data-price="45000" onchange="calculatePdpPrice()">
+                                    <div class="addon-info">
+                                        <span class="addon-name">🧸 Gấu Bông Mini Dễ Thương</span>
+                                        <span class="addon-price">+45.000₫</span>
+                                    </div>
+                                </label>
+                                <label class="addon-item">
+                                    <input type="checkbox" class="addon-check" data-name="Gói Dưỡng Hoa Chrysal Hà Lan" data-price="15000" onchange="calculatePdpPrice()">
+                                    <div class="addon-info">
+                                        <span class="addon-name">💧 Gói Dưỡng Hoa Chrysal Tươi Lâu</span>
+                                        <span class="addon-price">+15.000₫</span>
+                                    </div>
+                                </label>
+                                <label class="addon-item">
+                                    <input type="checkbox" class="addon-check" data-name="Hộp Chocolate Ferrero 3 Viên" data-price="80000" onchange="calculatePdpPrice()">
+                                    <div class="addon-info">
+                                        <span class="addon-name">🍫 Hộp Chocolate Ferrero 3 Viên</span>
+                                        <span class="addon-price">+80.000₫</span>
+                                    </div>
+                                </label>
+                            </div>
+                        </div>
+
                         <!-- Action buttons -->
                         <div class="action-row" style="margin-top:20px;">
                             <div class="qty-selector">
@@ -478,6 +595,18 @@
                             <button type="button" class="btn-primary" style="flex:1;" id="pdp-btn-buy-now" onclick="handlePdpBuyNow()">
                                 <i data-lucide="zap"></i> Mua Ngay
                             </button>
+                        </div>
+
+                        <!-- PDP SOCIAL & WISHLIST ACTIONS (NÂNG CAO 4.5.1 & 4.1.2) -->
+                        <div class="pdp-actions-sub">
+                            <button type="button" class="btn-pdp-wishlist" id="pdp-btn-wishlist" onclick="togglePdpWishlist()">
+                                <i data-lucide="heart"></i> <span id="pdp-wishlist-label">Lưu Vào Yêu Thích</span>
+                            </button>
+                            <div class="pdp-social-share">
+                                <span>Chia sẻ:</span>
+                                <button type="button" class="btn-share-icon fb" title="Chia sẻ Facebook" onclick="shareSocial('facebook')"><i data-lucide="facebook"></i></button>
+                                <button type="button" class="btn-share-icon copy" title="Sao chép liên kết" onclick="copyProductLink()"><i data-lucide="link"></i></button>
+                            </div>
                         </div>
                     </div>
                 </div>
@@ -587,6 +716,16 @@
                                 <i data-lucide="send"></i> Đăng Đánh Giá Ngay
                             </button>
                         </form>
+                    </div>
+                </div>
+
+                <!-- RECOMMENDATIONS ENGINE (NÂNG CAO 4.5.1: GỢI Ý SẢN PHẨM THÔNG MINH) -->
+                <div class="pdp-recommendations-section" style="margin-top:40px; border-top:1px dashed #fecdd3; padding-top:28px;">
+                    <h3 style="font-size:18px; font-weight:800; color:#881337; margin-bottom:16px; display:flex; align-items:center; gap:8px;">
+                        <span>🌸</span> Có Thể Bạn Sẽ Thích (Gợi Ý Bó Hoa Tương Tự)
+                    </h3>
+                    <div class="product-grid" id="pdp-recommendations-container" style="grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap:18px;">
+                        <!-- Injected dynamically via JS -->
                     </div>
                 </div>
             </div>
@@ -1255,6 +1394,12 @@
                 <p>Hệ thống sẽ tự động phân tách đơn con cho từng Tiệm hoa đối tác để cắm hoa tươi và giao chuẩn giờ.</p>
             </div>
 
+            <!-- RESERVATION COUNTDOWN TIMER (NÂNG CAO 4.5.3: GIỮ HÀNG TẠM THỜI CHỜ THANH TOÁN) -->
+            <div class="checkout-reservation-timer">
+                <i data-lucide="clock" style="color:#e11d48; width:16px; height:16px;"></i>
+                <span>Thời gian giữ hoa tươi: <strong id="reservation-timer" class="highlight-timer">14:59</strong>. Vui lòng hoàn tất thanh toán để tiệm giữ hoa kịp giờ hẹn.</span>
+            </div>
+
             <!-- ORDER SPLITTING PREVIEW BOX -->
             <div id="checkout-splitting-preview" style="background:#f8fafc; border:1px solid #cbd5e1; border-radius:10px; padding:12px; margin-bottom:16px;">
                 <!-- Injected via JS -->
@@ -1330,6 +1475,49 @@
                     </div>
                 </div>
 
+                <!-- LOYALTY POINTS & REWARD (NÂNG CAO 4.2: TÍCH ĐIỂM THÀNH VIÊN) -->
+                <div class="loyalty-box" style="background:#fef2f2; border:1px solid #fecdd3; border-radius:10px; padding:12px 14px; margin:16px 0;">
+                    <div style="display:flex; justify-content:space-between; align-items:center;">
+                        <label class="loyalty-checkbox-label" style="display:flex; align-items:center; gap:8px; cursor:pointer; font-size:13px; font-weight:600; color:#881337;">
+                            <input type="checkbox" id="co-use-loyalty-pts" onchange="calculateCheckoutFinalAmount()">
+                            <span>Dùng <strong>25.000 Điểm Thưởng HIULY</strong> (Trừ <strong style="color:#16a34a;">-25.000₫</strong>)</span>
+                        </label>
+                        <span class="user-tier-badge" id="co-user-tier-tag" style="background:#f59e0b; color:#fff; font-size:11px; font-weight:800; padding:2px 8px; border-radius:12px;">⭐ VIP Gold</span>
+                    </div>
+                </div>
+
+                <!-- TRANSPARENT ORDER SUMMARY (BẮT BUỘC 4.2: HIỂN THỊ RÕ GIÁ GỐC, GIẢM, SHIP, TỔNG) -->
+                <div class="checkout-summary-box" style="background:#f8fafc; border:1px solid #e2e8f0; border-radius:10px; padding:14px; margin-bottom:16px;">
+                    <div class="summary-line" style="display:flex; justify-content:space-between; font-size:13px; color:#475569; margin-bottom:6px;">
+                        <span>Tiền hàng hoa tươi:</span>
+                        <strong id="co-subtotal-text">0₫</strong>
+                    </div>
+                    <div class="summary-line" style="display:flex; justify-content:space-between; font-size:13px; color:#16a34a; margin-bottom:6px;">
+                        <span>Voucher sàn giảm:</span>
+                        <strong id="co-voucher-discount-text">-0₫</strong>
+                    </div>
+                    <div class="summary-line" style="display:flex; justify-content:space-between; font-size:13px; color:#0284c7; margin-bottom:6px;">
+                        <span>Phí giao hỏa tốc (GPS):</span>
+                        <strong id="co-shipping-fee-text">25.000₫</strong>
+                    </div>
+                    <div class="summary-line" style="display:flex; justify-content:space-between; font-size:13px; color:#e11d48; margin-bottom:6px;">
+                        <span>Giảm điểm thưởng:</span>
+                        <strong id="co-points-discount-text">-0₫</strong>
+                    </div>
+                    <div class="summary-line total-line" style="display:flex; justify-content:space-between; font-size:16px; font-weight:800; color:#881337; border-top:1px dashed #cbd5e1; padding-top:8px; margin-top:6px;">
+                        <span>Tổng Thanh Toán:</span>
+                        <span id="co-total-final" style="color:#e11d48; font-size:20px;">0₫</span>
+                    </div>
+                </div>
+
+                <!-- LEGAL COMPLIANCE & PRIVACY (BẮT BUỘC & NÂNG CAO 2.2: Ô ĐỒNG Ý KHÔNG ĐƯỢC ĐÁNH DẤU SẴN) -->
+                <div class="legal-consent-box" style="margin-bottom:16px;">
+                    <label style="display:flex; align-items:flex-start; gap:8px; cursor:pointer; font-size:12px; color:#475569; line-height:1.4;">
+                        <input type="checkbox" id="co-agree-terms" required style="margin-top:2px;">
+                        <span>Tôi xác nhận đã đọc, hiểu rõ và đồng ý với <a href="javascript:void(0)" onclick="openPrivacyModal()" style="color:#e11d48; font-weight:700;">Điều khoản dịch vụ</a> và <a href="javascript:void(0)" onclick="openPrivacyModal()" style="color:#e11d48; font-weight:700;">Chính sách bảo vệ dữ liệu cá nhân (NĐ 13/2023/NĐ-CP)</a> của sàn TMĐT HIULY.</span>
+                    </label>
+                </div>
+
                 <div class="checkout-footer-btn">
                     <button type="submit" class="btn-primary btn-full-width">
                         <i data-lucide="check-circle"></i> XÁC NHẬN ĐẶT HÀNG & PHÂN TÁCH ĐƠN CHO CÁC SHOP
@@ -1343,11 +1531,82 @@
     <div id="my-orders-modal" class="modal-overlay hidden">
         <div class="modal-card orders-card">
             <button class="close-modal-btn" onclick="closeModal('my-orders-modal')">&times;</button>
-            <h2>📦 Đơn Hàng Của Tôi & Tiến Độ Cắm Hoa</h2>
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:14px; border-bottom:1px solid #fecdd3; padding-bottom:10px;">
+                <h2 style="font-size:20px; color:#881337; margin:0;">📦 Đơn Hàng Của Tôi & Hành Trình Giao Hoa</h2>
+                <button type="button" class="btn-secondary" style="font-size:12px; padding:6px 12px;" onclick="renderMyOrdersModal()">
+                    <i data-lucide="refresh-cw" style="width:13px; height:13px;"></i> Làm Mới
+                </button>
+            </div>
             <div id="my-orders-list-container">
                 <!-- Injected JS -->
             </div>
         </div>
+    </div>
+
+    <!-- =======================================================================
+         MODAL 1: HÓA ĐƠN ĐIỆN TỬ VAT (NÂNG CAO 2.2: XUẤT HÓA ĐƠN PDF / IN VAT)
+         ======================================================================= -->
+    <div id="vat-invoice-modal" class="modal-overlay hidden">
+        <div class="modal-card" style="max-width:680px; padding:28px;">
+            <button class="close-modal-btn" onclick="closeModal('vat-invoice-modal')">&times;</button>
+            <div id="vat-invoice-printable-area">
+                <!-- Injected via JS -->
+            </div>
+            <div style="display:flex; justify-content:flex-end; gap:10px; margin-top:20px; border-top:1px solid #e2e8f0; padding-top:14px;">
+                <button type="button" class="btn-secondary" onclick="closeModal('vat-invoice-modal')">Đóng</button>
+                <button type="button" class="btn-primary" onclick="printVatInvoice()">
+                    <i data-lucide="printer"></i> In Hóa Đơn / Xuất PDF
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- =======================================================================
+         MODAL 2: DANH SÁCH YÊU THÍCH (NÂNG CAO 4.5.1: WISHLIST)
+         ======================================================================= -->
+    <div id="wishlist-modal" class="modal-overlay hidden">
+        <div class="modal-card" style="max-width:720px; max-height:85vh; overflow-y:auto; padding:24px;">
+            <button class="close-modal-btn" onclick="closeModal('wishlist-modal')">&times;</button>
+            <h2 style="font-size:20px; color:#881337; margin-bottom:6px; display:flex; align-items:center; gap:8px;">
+                <span>❤️</span> Bó Hoa Yêu Thích Của Tôi
+            </h2>
+            <p style="font-size:13px; color:#64748b; margin-bottom:18px;">Những tác phẩm hoa tươi nghệ thuật bạn đã lưu lại để tặng người thương.</p>
+            <div id="wishlist-items-container" class="product-grid" style="grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap:14px;">
+                <!-- Injected via JS -->
+            </div>
+        </div>
+    </div>
+
+    <!-- =======================================================================
+         MODAL 3: QUẢN LÝ QUYỀN RIÊNG TƯ & DỮ LIỆU CÁ NHÂN (NGHỊ ĐỊNH 13/2023/NĐ-CP)
+         ======================================================================= -->
+    <div id="privacy-gdpr-modal" class="modal-overlay hidden">
+        <div class="modal-card" style="max-width:620px; padding:24px;">
+            <button class="close-modal-btn" onclick="closeModal('privacy-gdpr-modal')">&times;</button>
+            <h2 style="font-size:20px; color:#881337; margin-bottom:8px; display:flex; align-items:center; gap:8px;">
+                <i data-lucide="shield-check" style="color:#10b981;"></i> Quyền Riêng Tư & Dữ Liệu Cá Nhân
+            </h2>
+            <p style="font-size:12.5px; color:#64748b; line-height:1.5; margin-bottom:16px;">
+                Sàn TMĐT HIULY cam kết tuân thủ nghiêm ngặt <strong>Nghị định số 13/2023/NĐ-CP</strong> về bảo vệ dữ liệu cá nhân. Bạn có toàn quyền tra cứu, xuất dữ liệu hoặc yêu cầu xóa vĩnh viễn thông tin của mình.
+            </p>
+
+            <div style="background:#f8fafc; border:1px solid #cbd5e1; border-radius:10px; padding:14px; margin-bottom:14px;">
+                <strong style="display:block; font-size:13px; color:#1e293b; margin-bottom:4px;">1. Quyền Tải Về Dữ Liệu Cá Nhân (Data Portability):</strong>
+                <p style="font-size:12px; color:#64748b; margin-bottom:8px;">Tải về toàn bộ thông tin tài khoản, lịch sử đơn hàng, địa chỉ nhận hoa và tin nhắn tư vấn dưới dạng tệp dữ liệu chuẩn JSON.</p>
+                <button type="button" class="btn-secondary" style="font-size:12px; padding:6px 14px;" onclick="exportMyUserData()">
+                    <i data-lucide="download"></i> Tải Về Dữ Liệu Của Tôi (.JSON)
+                </button>
+            </div>
+
+            <div style="background:#fff1f2; border:1px solid #fecdd3; border-radius:10px; padding:14px; margin-bottom:18px;">
+                <strong style="display:block; font-size:13px; color:#9f1239; margin-bottom:4px;">2. Quyền Được Quên & Xóa Dữ Liệu (Right to be Forgotten):</strong>
+                <p style="font-size:12px; color:#9f1239; margin-bottom:8px;">Hệ thống sẽ xóa toàn bộ số điện thoại, địa chỉ nhận hoa, tài khoản và lịch sử giao dịch của bạn khỏi máy chủ sàn.</p>
+                <button type="button" class="btn-primary" style="background:#e11d48; font-size:12px; padding:6px 14px;" onclick="requestDeleteMyData()">
+                    <i data-lucide="trash-2"></i> Yêu Cầu Xóa Toàn Bộ Dữ Liệu Cá Nhân
+                </button>
+            </div>
+        </div>
+    </div>
     </div>
 
 
