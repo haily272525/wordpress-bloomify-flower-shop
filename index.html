@@ -1681,10 +1681,13 @@
                     <span id="chat-shop-avatar" style="font-size:20px;">🌸</span>
                     <div>
                         <strong id="chat-shop-title" style="display:block; font-size:14px;">Chat Với Tiệm Hoa</strong>
-                        <small style="color:#fbcfe8; font-size:11px;">🟢 Trợ Lý AI Tiệm Hoa • Phản Hồi Tức Thì 24/7</small>
+                        <small id="chat-shop-status" style="color:#fbcfe8; font-size:11px;">🟢 Trợ Lý AI Tiệm Hoa • Phản Hồi Tức Thì 24/7</small>
                     </div>
                 </div>
-                <button class="close-modal-btn" style="position:static; margin:0;" onclick="closeModal('florist-chat-modal')" title="Thoát">&times;</button>
+                <div style="display:flex; align-items:center; gap:8px;">
+                    <button type="button" class="btn-refresh-chat" onclick="resetChatSession()" title="Làm mới cuộc trò chuyện" style="background:rgba(255,255,255,0.2); border:none; color:#fff; border-radius:50%; width:30px; height:30px; cursor:pointer; display:flex; align-items:center; justify-content:center; font-size:14px; transition:all 0.2s;" onmouseover="this.style.background='rgba(255,255,255,0.35)'" onmouseout="this.style.background='rgba(255,255,255,0.2)'">🔄</button>
+                    <button class="close-modal-btn" style="position:static; margin:0;" onclick="closeModal('florist-chat-modal')" title="Thoát">&times;</button>
+                </div>
             </div>
 
             <!-- AI QUICK PROMPT CHIPS (SHOPEE STYLE) -->

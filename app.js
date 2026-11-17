@@ -1105,6 +1105,7 @@ let subOrders = JSON.parse(localStorage.getItem('hiuly_sub_orders')) || [
 
 let productReviews = JSON.parse(localStorage.getItem('hiuly_reviews')) || SEED_PRODUCT_REVIEWS;
 let chatHistories = JSON.parse(localStorage.getItem('hiuly_chat_histories')) || {};
+let chatHandoverStatus = JSON.parse(localStorage.getItem('hiuly_chat_handover')) || {};
 
 // SPA ROUTING & NAVIGATION STATE (REQUIREMENT 4)
 let currentView = 'home'; // 'home', 'storefront', 'product'
@@ -1150,6 +1151,7 @@ function saveState() {
     localStorage.setItem('hiuly_reviews', JSON.stringify(productReviews));
     localStorage.setItem('hiuly_wishlist', JSON.stringify(wishlist));
     localStorage.setItem('hiuly_chat_histories', JSON.stringify(chatHistories));
+    localStorage.setItem('hiuly_chat_handover', JSON.stringify(chatHandoverStatus));
 }
 
 // =============================================================================
@@ -3503,6 +3505,7 @@ function renderChatMessages(vendorId) {
     const container = document.getElementById('chat-messages-container');
     if (!container) return;
 
+    // YÊU CẦU: Bot chỉ được phép gửi lời chào tự động đúng 1 lần duy nhất khi mở khung chat
     if (!chatHistories[vendorId] || chatHistories[vendorId].length === 0) {
         const v = VENDORS.find(vnd => vnd.id === vendorId) || VENDORS[0];
         chatHistories[vendorId] = [
@@ -3514,13 +3517,48 @@ function renderChatMessages(vendorId) {
         ];
     }
 
+    // Kiểm tra lịch sử: Nếu khách đã từng gửi tin nhắn thì giữ trạng thái chờ nhân viên thật
+    const userMsgsCount = chatHistories[vendorId].filter(m => m.sender === 'user').length;
+    if (userMsgsCount > 0) {
+        chatHandoverStatus[vendorId] = true;
+    }
+
+    const isHandedOver = !!chatHandoverStatus[vendorId];
+    const statusEl = document.getElementById('chat-shop-status');
+    if (statusEl) {
+        if (isHandedOver) {
+            statusEl.innerHTML = '🟡 Đang chờ nhân viên thật tiếp quản...';
+            statusEl.style.color = '#fef08a';
+        } else {
+            statusEl.innerHTML = '🟢 Trợ Lý AI Tiệm Hoa • Phản Hồi Tức Thì 24/7';
+            statusEl.style.color = '#fbcfe8';
+        }
+    }
+
+    const inputEl = document.getElementById('chat-input-text');
+    if (inputEl) {
+        inputEl.placeholder = isHandedOver 
+            ? 'Nhắn tin cho nhân viên tiệm hoa...' 
+            : 'Nhắn tin với tiệm hoặc hỏi Trợ lý AI...';
+    }
+
     const messages = chatHistories[vendorId];
-    container.innerHTML = messages.map(m => `
-        <div class="chat-bubble ${m.sender === 'user' ? 'user' : 'bot'}">
-            ${m.text}
-            <small style="display:block; font-size:10px; opacity:0.7; margin-top:4px; text-align:${m.sender === 'user' ? 'right' : 'left'};">${m.time || ''}</small>
-        </div>
-    `).join('');
+    container.innerHTML = messages.map(m => {
+        if (m.sender === 'system') {
+            return `
+                <div class="chat-bubble system">
+                    ${m.text}
+                    <small style="display:block; font-size:10px; opacity:0.8; margin-top:4px;">${m.time || ''}</small>
+                </div>
+            `;
+        }
+        return `
+            <div class="chat-bubble ${m.sender === 'user' ? 'user' : 'bot'}">
+                ${m.text}
+                <small style="display:block; font-size:10px; opacity:0.7; margin-top:4px; text-align:${m.sender === 'user' ? 'right' : 'left'};">${m.time || ''}</small>
+            </div>
+        `;
+    }).join('');
 
     container.scrollTop = container.scrollHeight;
 }
@@ -3530,6 +3568,16 @@ function sendQuickChatPrompt(promptText) {
     if (!input) return;
     input.value = promptText;
     handleSendChatMessage(new Event('submit'));
+}
+
+function resetChatSession() {
+    if (!currentChatVendor) currentChatVendor = VENDORS[0];
+    const vId = currentChatVendor.id;
+    delete chatHistories[vId];
+    delete chatHandoverStatus[vId];
+    saveState();
+    renderChatMessages(vId);
+    showToast(`🔄 Đã làm mới phiên chat với tiệm ${currentChatVendor.shopName}!`);
 }
 
 // AI Chat Responses Knowledge Engine (Requirement 1: AI Chat đa dạng hơn)
@@ -3607,7 +3655,11 @@ function handleSendChatMessage(e) {
     const now = new Date();
     const timeStr = now.getHours().toString().padStart(2, '0') + ':' + now.getMinutes().toString().padStart(2, '0');
 
-    // Add user message to this vendor's chat history
+    // Kiểm tra lịch sử chat và cờ trạng thái chuyển giao
+    const priorUserMsgsCount = chatHistories[vId].filter(m => m.sender === 'user').length;
+    const isAlreadyHandedOver = !!chatHandoverStatus[vId] || priorUserMsgsCount > 0;
+
+    // Thêm tin nhắn của khách hàng vào lịch sử
     chatHistories[vId].push({
         sender: 'user',
         text: text,
@@ -3617,19 +3669,30 @@ function handleSendChatMessage(e) {
     input.value = '';
     renderChatMessages(vId);
 
-    // AI Bot Thinking & Realistic Reply
-    setTimeout(() => {
-        const botReply = getAIChatResponse(text, currentChatVendor.shopName);
-        chatHistories[vId].push({
-            sender: 'bot',
-            text: botReply,
-            time: timeStr
-        });
+    // XỬ LÝ SỰ KIỆN:
+    // 1. Bot chỉ gửi đúng 1 lời chào tự động duy nhất ở đầu phiên (khi mở modal).
+    // 2. Khi khách hàng phản hồi lần đầu (ví dụ: "có", hỏi mua hoa...):
+    //    Bot DỪNG LẠI NGAY LẬP TỨC và chuyển trạng thái sang chờ nhân viên thật tiếp quản.
+    //    Tuyệt đối không để bot tự động nhảy vào trả lời đè các câu lặp nữa!
+    // 3. Từ các tin nhắn tiếp theo của khách (ví dụ: "có", "alo",...):
+    //    Bot hoàn toàn im lặng, giữ nguyên hội thoại để nhân viên thật trả lời.
+    if (!isAlreadyHandedOver) {
+        chatHandoverStatus[vId] = true;
         saveState();
-        renderChatMessages(vId);
-    }, 600);
 
-    saveState();
+        setTimeout(() => {
+            chatHistories[vId].push({
+                sender: 'system',
+                text: `🔔 <strong>Hệ thống:</strong> Trợ lý ảo đã ghi nhận tin nhắn của bạn và chuyển cuộc trò chuyện sang <strong>Nhân viên tư vấn của ${currentChatVendor.shopName}</strong>. Vui lòng đợi trong giây lát, nhân viên thật sẽ tiếp quản và phản hồi bạn ngay ạ! 🧑‍💼`,
+                time: timeStr
+            });
+            saveState();
+            renderChatMessages(vId);
+        }, 300);
+    } else {
+        // Khách hàng đang trong phiên chờ nhân viên thật -> Bot dừng hoàn toàn, không trả lời tự động nữa
+        saveState();
+    }
 }
 
 function closeModal(id) {
