@@ -121,6 +121,18 @@
                         </button>
                     </div>
                     <div id="search-autocomplete-box" class="search-autocomplete-box hidden"></div>
+                    <div class="trending-search-tags" style="display:flex; gap:8px; margin-top:6px; font-size:11.5px; color:#ffe4e6; overflow-x:auto; white-space:nowrap;">
+                        <span style="opacity:0.8;">Xu hướng:</span>
+                        <a href="javascript:void(0)" onclick="searchKeyword('Hồng Ecuador')" style="color:#ffffff; text-decoration:none; opacity:0.9;">Hồng Ecuador</a>
+                        <span style="opacity:0.4;">•</span>
+                        <a href="javascript:void(0)" onclick="searchKeyword('Sinh nhật')" style="color:#ffffff; text-decoration:none; opacity:0.9;">Sinh nhật</a>
+                        <span style="opacity:0.4;">•</span>
+                        <a href="javascript:void(0)" onclick="searchKeyword('Khai trương')" style="color:#ffffff; text-decoration:none; opacity:0.9;">Khai trương</a>
+                        <span style="opacity:0.4;">•</span>
+                        <a href="javascript:void(0)" onclick="searchKeyword('Lan hồ điệp')" style="color:#ffffff; text-decoration:none; opacity:0.9;">Lan hồ điệp</a>
+                        <span style="opacity:0.4;">•</span>
+                        <a href="javascript:void(0)" onclick="searchKeyword('Tulip')" style="color:#ffffff; text-decoration:none; opacity:0.9;">Tulip</a>
+                    </div>
                 </div>
 
                 <!-- Header Actions: Wishlist + Cart -->
@@ -344,6 +356,16 @@
                         <option value="high-to-low">Giá: Cao đến Thấp</option>
                         <option value="rating">Đánh giá sao cao nhất</option>
                     </select>
+                    <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+                        <label style="font-size:12px; font-weight:700; color:#64748b;">Giá:</label>
+                        <select id="price-range-select" onchange="renderProducts()" style="padding:6px 10px; border:1px solid #cbd5e1; border-radius:8px; font-size:12px;">
+                            <option value="all">Tất Cả Mức Giá</option>
+                            <option value="under200">Dưới 200k</option>
+                            <option value="200-500">200k - 500k</option>
+                            <option value="500-1000">500k - 1 triệu</option>
+                            <option value="over1000">Trên 1 triệu</option>
+                        </select>
+                    </div>
                 </div>
             </div>
 
@@ -655,8 +677,8 @@
 
                         <div class="score-action-col">
                             <p style="font-size:13px; color:#475569; margin-bottom:10px;">Bạn đã nhận hoa từ đơn hàng?</p>
-                            <button type="button" class="btn-primary" onclick="scrollToReviewForm()">
-                                ✍️ Viết Đánh Giá Của Bạn
+                            <button type="button" class="btn-primary" onclick="checkPdpReviewEligibility()">
+                                ✍️ Đánh Giá Từ Đơn Hàng Của Tôi
                             </button>
                         </div>
                     </div>
@@ -666,56 +688,16 @@
                         <!-- Injected dynamically -->
                     </div>
 
-                    <!-- Add New Review Form -->
-                    <div class="add-review-card" id="pdp-add-review-form-box">
-                        <h4>✍️ Gửi Đánh Giá Của Bạn Cho Bó Hoa Này</h4>
-                        <p style="font-size:13px; color:#64748b; margin-bottom:16px;">
-                            Ý kiến chân thật của bạn giúp các khách hàng khác chọn được bó hoa ưng ý nhất!
+                    <!-- Verified Buyer Review Requirement Box -->
+                    <div class="add-review-card" id="pdp-add-review-form-box" style="background:#fff1f2; border:2px dashed #fecdd3; border-radius:14px; padding:20px; text-align:center;">
+                        <div style="font-size:32px; margin-bottom:6px;">🛡️</div>
+                        <h4 style="color:#881337; font-size:16px; margin:0 0 6px 0;">Quy Chuẩn Đánh Giá Thực Tế (Verified Buyer Only)</h4>
+                        <p style="font-size:13px; color:#64748b; max-width:550px; margin:0 auto 14px auto; line-height:1.5;">
+                            Để bảo vệ tính minh bạch và uy tín của các tiệm hoa trên sàn HIULY, tính năng đánh giá chỉ được mở cho những khách hàng <strong>đã đặt mua và nhận hoa thành công</strong> từ mục <strong>"Đơn Hàng Của Tôi"</strong>.
                         </p>
-                        <form id="form-submit-review" onsubmit="handleFormReviewSubmit(event)">
-                            <div class="form-grid">
-                                <div class="form-group">
-                                    <label>Họ và Tên Người Đánh Giá <span class="req">*</span></label>
-                                    <input type="text" id="rev-form-name" required placeholder="Ví dụ: Hoàng Mai, Minh Quân...">
-                                </div>
-                                <div class="form-group">
-                                    <label>Chọn Số Sao Đánh Giá <span class="req">*</span></label>
-                                    <div class="interactive-star-picker" id="rev-star-picker">
-                                        <span class="star-picker-item active" data-rating="1" onclick="setFormStar(1)">★</span>
-                                        <span class="star-picker-item active" data-rating="2" onclick="setFormStar(2)">★</span>
-                                        <span class="star-picker-item active" data-rating="3" onclick="setFormStar(3)">★</span>
-                                        <span class="star-picker-item active" data-rating="4" onclick="setFormStar(4)">★</span>
-                                        <span class="star-picker-item active" data-rating="5" onclick="setFormStar(5)">★</span>
-                                        <span id="rev-star-label" style="font-weight:700; color:#e11d48; margin-left:8px;">5/5 Sao - Rất hài lòng</span>
-                                    </div>
-                                </div>
-                                <div class="form-group">
-                                    <label>Phân Loại Kích Thước Đã Mua</label>
-                                    <select id="rev-form-variant">
-                                        <option value="Tiêu chuẩn">Kích thước Tiêu Chuẩn</option>
-                                        <option value="Bó Lớn">Kích thước Bó Lớn</option>
-                                        <option value="Khổng Lồ">Kích thước Khổng Lồ</option>
-                                    </select>
-                                </div>
-                                <div class="form-group">
-                                    <label>Đính Kèm Ảnh Hoa Thực Tế (Tùy chọn)</label>
-                                    <select id="rev-form-photo-preset">
-                                        <option value="">Không kèm ảnh</option>
-                                        <option value="assets/images/flower_1.png">📸 Ảnh hoa nhận tươi nguyên 1</option>
-                                        <option value="assets/images/flower_2.png">📸 Ảnh hoa cắm tay tinh xảo 2</option>
-                                        <option value="assets/images/flower_3.png">📸 Ảnh hoa đặt trên bàn tiệc 3</option>
-                                        <option value="assets/images/flower_4.png">📸 Ảnh cận cảnh cánh hoa tươi 4</option>
-                                    </select>
-                                </div>
-                                <div class="form-group full-width">
-                                    <label>Nội Dung Nhận Xét Chi Tiết <span class="req">*</span></label>
-                                    <textarea id="rev-form-content" rows="3" required placeholder="Chia sẻ về độ tươi của hoa, bao bì gói, thời gian giao hàng và thái độ của shipper..."></textarea>
-                                </div>
-                            </div>
-                            <button type="submit" class="btn-primary" style="padding:12px 24px; font-weight:700;">
-                                <i data-lucide="send"></i> Đăng Đánh Giá Ngay
-                            </button>
-                        </form>
+                        <button type="button" class="btn-primary" style="padding:10px 22px; font-size:13px;" onclick="openMyOrdersModal('wc-completed')">
+                            <i data-lucide="package-check"></i> Đến Mục Đơn Hàng Của Tôi Để Đánh Giá
+                        </button>
                     </div>
                 </div>
 
@@ -1439,6 +1421,21 @@
                     </div>
                 </div>
 
+                <!-- VOUCHER INPUT TRONG CHECKOUT -->
+                <div style="background:#fef2f2; border:1px solid #fecdd3; border-radius:10px; padding:12px 14px; margin-bottom:16px;">
+                    <h4 style="font-size:13px; font-weight:800; color:#be185d; margin-bottom:8px;">🎟️ Mã Giảm Giá & Voucher:</h4>
+                    <div style="display:flex; gap:8px; margin-bottom:6px;">
+                        <input type="text" id="co-voucher-input" placeholder="Nhập mã voucher (HIULYNEW10, FREESHIP50K, HOA50K)" style="flex:1; padding:8px 12px; border:1px solid #fecdd3; border-radius:8px; font-size:13px;">
+                        <button type="button" class="btn-primary" style="padding:8px 14px; font-size:13px;" onclick="applyCheckoutVoucher()">Áp Dụng</button>
+                    </div>
+                    <div id="co-voucher-status" style="font-size:12px; color:#16a34a; display:none;"></div>
+                    <div style="display:flex; gap:6px; flex-wrap:wrap; margin-top:6px;">
+                        <button type="button" onclick="applyCheckoutVoucherCode('HIULYNEW10')" style="font-size:11px; padding:3px 8px; background:#fff1f2; border:1px solid #fecdd3; border-radius:12px; cursor:pointer; color:#e11d48; font-weight:700;">HIULYNEW10 (-10%)</button>
+                        <button type="button" onclick="applyCheckoutVoucherCode('FREESHIP50K')" style="font-size:11px; padding:3px 8px; background:#fff1f2; border:1px solid #fecdd3; border-radius:12px; cursor:pointer; color:#e11d48; font-weight:700;">FREESHIP50K (-50k)</button>
+                        <button type="button" onclick="applyCheckoutVoucherCode('HOA50K')" style="font-size:11px; padding:3px 8px; background:#fff1f2; border:1px solid #fecdd3; border-radius:12px; cursor:pointer; color:#e11d48; font-weight:700;">HOA50K (-50k)</button>
+                    </div>
+                </div>
+
                 <!-- PAYMENT METHODS -->
                 <div class="payment-section">
                     <h4>💳 Chọn Phương Thức Thanh Toán:</h4>
@@ -1527,19 +1524,84 @@
         </div>
     </div>
 
-    <!-- MODAL: ORDER TRACKING & SUCCESS -->
+    <!-- MODAL: ORDER TRACKING & SUCCESS (SHOPEE STYLE WITH STICKY HEADER & STATUS TABS) -->
     <div id="my-orders-modal" class="modal-overlay hidden">
-        <div class="modal-card orders-card">
-            <button class="close-modal-btn" onclick="closeModal('my-orders-modal')">&times;</button>
-            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:14px; border-bottom:1px solid #fecdd3; padding-bottom:10px;">
-                <h2 style="font-size:20px; color:#881337; margin:0;">📦 Đơn Hàng Của Tôi & Hành Trình Giao Hoa</h2>
-                <button type="button" class="btn-secondary" style="font-size:12px; padding:6px 12px;" onclick="renderMyOrdersModal()">
-                    <i data-lucide="refresh-cw" style="width:13px; height:13px;"></i> Làm Mới
-                </button>
+        <div class="modal-card orders-card" style="max-width:850px; max-height:92vh; overflow-y:auto; padding:24px;">
+            <div class="modal-sticky-header">
+                <div style="display:flex; align-items:center; gap:10px;">
+                    <span style="font-size:24px;">📦</span>
+                    <div>
+                        <h2 style="font-size:18px; color:#881337; margin:0;">Đơn Hàng Của Tôi & Hành Trình Giao Hoa</h2>
+                        <small style="color:#64748b; font-size:11px;">Cập nhật tiến độ cắm hoa & giao hỏa tốc thời gian thực</small>
+                    </div>
+                </div>
+                <div style="display:flex; align-items:center; gap:8px;">
+                    <button type="button" class="btn-secondary" style="font-size:11px; padding:6px 10px;" onclick="openMyOrdersModal(currentMyOrdersFilterTab)">
+                        <i data-lucide="refresh-cw" style="width:12px; height:12px;"></i> Làm Mới
+                    </button>
+                    <button type="button" class="close-modal-btn" style="position:static; margin:0;" onclick="closeModal('my-orders-modal')" title="Thoát">&times;</button>
+                </div>
             </div>
+
+            <!-- STATUS TABS (SHOPEE STYLE) -->
+            <div class="orders-tab-nav" id="orders-status-tabs">
+                <button type="button" class="orders-tab-btn active" data-tab="all" onclick="filterMyOrdersTab('all')">Tất Cả (<span id="tab-cnt-all">0</span>)</button>
+                <button type="button" class="orders-tab-btn" data-tab="wc-crafting-flowers" onclick="filterMyOrdersTab('wc-crafting-flowers')">🌸 Đang Cắm Hoa (<span id="tab-cnt-crafting">0</span>)</button>
+                <button type="button" class="orders-tab-btn" data-tab="wc-packed-flowers" onclick="filterMyOrdersTab('wc-packed-flowers')">📦 Đã Đóng Gói (<span id="tab-cnt-packed">0</span>)</button>
+                <button type="button" class="orders-tab-btn" data-tab="wc-delivering-flowers" onclick="filterMyOrdersTab('wc-delivering-flowers')">🛵 Đang Giao Hỏa Tốc (<span id="tab-cnt-delivering">0</span>)</button>
+                <button type="button" class="orders-tab-btn" data-tab="wc-completed" onclick="filterMyOrdersTab('wc-completed')">✅ Hoàn Thành (<span id="tab-cnt-completed">0</span>)</button>
+                <button type="button" class="orders-tab-btn" data-tab="tra_hang_hoan_tien" onclick="filterMyOrdersTab('tra_hang_hoan_tien')">🔄 Trả Hàng / Hoàn Tiền (<span id="tab-cnt-refund">0</span>)</button>
+            </div>
+
             <div id="my-orders-list-container">
                 <!-- Injected JS -->
             </div>
+        </div>
+    </div>
+
+    <!-- MODAL: DEDICATED ORDER REVIEW MODAL (AFTER COMPLETED ORDER) -->
+    <div id="order-review-modal" class="modal-overlay hidden">
+        <div class="modal-card" style="max-width:540px; padding:28px;">
+            <button class="close-modal-btn" onclick="closeModal('order-review-modal')" title="Đóng">&times;</button>
+            <div style="border-bottom:1px solid #fecdd3; padding-bottom:12px; margin-bottom:16px;">
+                <h3 style="font-size:20px; color:#881337; margin:0 0 4px 0;">⭐ Đánh Giá Đơn Đặt Hoa</h3>
+                <p style="color:#64748b; font-size:12.5px; margin:0;" id="review-order-subtitle">Mã đơn: ...</p>
+            </div>
+            <form id="form-order-review" onsubmit="handleOrderReviewSubmit(event)">
+                <input type="hidden" id="rev-order-id" value="">
+                <input type="hidden" id="rev-product-id" value="">
+                <div id="review-product-preview" style="display:flex; gap:12px; align-items:center; background:#f8fafc; border:1px solid #e2e8f0; border-radius:10px; padding:10px; margin-bottom:16px;">
+                    <!-- Injected via JS -->
+                </div>
+                <div class="form-group" style="text-align:center; margin-bottom:18px;">
+                    <label style="font-size:13px; font-weight:700; color:#334155; display:block; margin-bottom:8px;">Chất lượng hoa tươi & dịch vụ của tiệm:</label>
+                    <div style="display:flex; justify-content:center; gap:8px;" id="order-star-picker">
+                        <span class="review-star-btn active" data-star="1" onclick="setOrderReviewStar(1)">★</span>
+                        <span class="review-star-btn active" data-star="2" onclick="setOrderReviewStar(2)">★</span>
+                        <span class="review-star-btn active" data-star="3" onclick="setOrderReviewStar(3)">★</span>
+                        <span class="review-star-btn active" data-star="4" onclick="setOrderReviewStar(4)">★</span>
+                        <span class="review-star-btn active" data-star="5" onclick="setOrderReviewStar(5)">★</span>
+                    </div>
+                    <span id="order-star-text" style="font-size:12.5px; font-weight:700; color:#e11d48; display:block; margin-top:6px;">5/5 Sao - Cực kỳ hài lòng</span>
+                </div>
+                <div class="form-group" style="margin-bottom:14px;">
+                    <label style="font-size:13px; font-weight:700; color:#334155;">Nhận xét chi tiết của bạn <span class="req">*</span></label>
+                    <textarea id="order-rev-comment" rows="3" required placeholder="Bó hoa có tươi mới không? Màu sắc và hương thơm thế nào? Shipper giao có đúng giờ không?..."></textarea>
+                </div>
+                <div class="form-group" style="margin-bottom:18px;">
+                    <label style="font-size:13px; font-weight:700; color:#334155;">Đính kèm ảnh hoa thực tế khi nhận (tùy chọn):</label>
+                    <select id="order-rev-photo">
+                        <option value="">Không kèm ảnh</option>
+                        <option value="assets/images/flower_1.png">📸 Ảnh hoa tươi nguyên vẹn khi vừa giao tới</option>
+                        <option value="assets/images/flower_2.png">📸 Ảnh hoa cắm tay nghệ thuật sắc nét</option>
+                        <option value="assets/images/flower_3.png">📸 Ảnh hoa đặt trên bàn tiệc trang trọng</option>
+                        <option value="assets/images/flower_4.png">📸 Ảnh cận cảnh cánh hoa tươi thắm</option>
+                    </select>
+                </div>
+                <button type="submit" class="btn-primary btn-full-width" style="padding:12px; font-size:14px; font-weight:700;">
+                    <i data-lucide="send"></i> GỬI ĐÁNH GIÁ NGAY & NHẬN 10.000 ĐIỂM
+                </button>
+            </form>
         </div>
     </div>
 
@@ -1611,7 +1673,7 @@
 
 
 
-    <!-- MODAL: CHAT WITH FLORIST -->
+    <!-- MODAL: CHAT WITH FLORIST (AI CHAT SUPPORT & ISOLATED SHOP CHAT) -->
     <div id="florist-chat-modal" class="modal-overlay hidden">
         <div class="modal-card chat-modal-card">
             <div class="chat-header">
@@ -1619,20 +1681,27 @@
                     <span id="chat-shop-avatar" style="font-size:20px;">🌸</span>
                     <div>
                         <strong id="chat-shop-title" style="display:block; font-size:14px;">Chat Với Tiệm Hoa</strong>
-                        <small style="color:#fbcfe8; font-size:11px;">🟢 Đang hoạt động • Phản hồi tức thì</small>
+                        <small style="color:#fbcfe8; font-size:11px;">🟢 Trợ Lý AI Tiệm Hoa • Phản Hồi Tức Thì 24/7</small>
                     </div>
                 </div>
-                <button class="close-modal-btn" style="position:static; color:#fff;" onclick="closeModal('florist-chat-modal')">&times;</button>
+                <button class="close-modal-btn" style="position:static; margin:0;" onclick="closeModal('florist-chat-modal')" title="Thoát">&times;</button>
+            </div>
+
+            <!-- AI QUICK PROMPT CHIPS (SHOPEE STYLE) -->
+            <div class="chat-chips-bar">
+                <button type="button" class="chat-chip" onclick="sendQuickChatPrompt('Tư vấn giúp mình mẫu hoa sinh nhật đẹp ý nghĩa!')">🎂 Hoa Sinh Nhật</button>
+                <button type="button" class="chat-chip" onclick="sendQuickChatPrompt('Tiệm có giao hỏa tốc 45 phút - 1 giờ không?')">🚀 Giao Hỏa Tốc</button>
+                <button type="button" class="chat-chip" onclick="sendQuickChatPrompt('Tư vấn giúp mình hoa tone pastel dưới 300k!')">💐 Hoa Dưới 300k</button>
+                <button type="button" class="chat-chip" onclick="sendQuickChatPrompt('Làm sao để giữ hoa cắm bình tươi lâu trên 5 ngày?')">🌸 Mẹo Giữ Hoa Tươi</button>
+                <button type="button" class="chat-chip" onclick="sendQuickChatPrompt('Tiệm có mã giảm giá hoặc voucher nào hôm nay không?')">🎟️ Xin Voucher</button>
             </div>
 
             <div class="chat-body" id="chat-messages-container">
-                <div class="chat-bubble bot">
-                    Xin chào bạn! Tiệm hoa có thể giúp bạn tư vấn tone màu, chọn thiệp hay giao hỏa tốc khung giờ nào ạ? 💐
-                </div>
+                <!-- Isolated per-vendor chat history injected via JS -->
             </div>
 
             <form class="chat-footer" onsubmit="handleSendChatMessage(event)">
-                <input type="text" id="chat-input-text" placeholder="Nhập tin nhắn tư vấn hoa..." required>
+                <input type="text" id="chat-input-text" placeholder="Nhắn tin với tiệm hoặc hỏi Trợ lý AI..." required autocomplete="off">
                 <button type="submit" class="btn-primary" style="padding:8px 14px; border-radius:20px;">
                     <i data-lucide="send" style="width:16px; height:16px;"></i>
                 </button>
@@ -1642,6 +1711,16 @@
 
     <!-- TOAST NOTIFICATION CONTAINER -->
     <div id="toast-container" class="toast-container"></div>
+
+    <!-- BACK TO TOP BUTTON -->
+    <button id="back-to-top-btn" onclick="window.scrollTo({top:0,behavior:'smooth'})" title="Lên đầu trang" style="position:fixed; bottom:80px; right:20px; width:44px; height:44px; border-radius:50%; background:#e11d48; color:#fff; border:none; cursor:pointer; font-size:20px; display:none; align-items:center; justify-content:center; box-shadow:0 4px 12px rgba(225,29,72,0.4); z-index:999; transition:all 0.3s;">↑</button>
+
+    <script>
+    window.addEventListener('scroll', function() {
+        const btn = document.getElementById('back-to-top-btn');
+        if (btn) btn.style.display = window.scrollY > 300 ? 'flex' : 'none';
+    });
+    </script>
 
     <script src="app.js"></script>
     <script>

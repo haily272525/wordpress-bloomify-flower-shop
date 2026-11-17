@@ -65,7 +65,7 @@ const HANOI_REGIONS = {
 // =============================================================================
 // 2. 15 FLORIST SHOPS (PRESERVED ALL REAL SHOPS ACROSS HANOI & < 80KM)
 // =============================================================================
-const VENDORS = [
+const INITIAL_VENDORS = [
     {
         id: 'vnd-01',
         shopName: 'Mộc Florist',
@@ -1067,6 +1067,15 @@ let marketplaceProducts = (() => {
     localStorage.setItem('hiuly_products', JSON.stringify(ALL_PRODUCTS));
     return ALL_PRODUCTS;
 })();
+let VENDORS = (() => {
+    try {
+        const saved = JSON.parse(localStorage.getItem('hiuly_vendors'));
+        if (saved && Array.isArray(saved) && saved.length >= INITIAL_VENDORS.length) return saved;
+    } catch(e) {}
+    localStorage.setItem('hiuly_vendors', JSON.stringify(INITIAL_VENDORS));
+    return INITIAL_VENDORS;
+})();
+
 let users = JSON.parse(localStorage.getItem('hiuly_users')) || INITIAL_USERS;
 let currentUser = JSON.parse(localStorage.getItem('hiuly_current_user')) || null;
 let cart = JSON.parse(localStorage.getItem('hiuly_cart')) || [];
@@ -1078,21 +1087,24 @@ let subOrders = JSON.parse(localStorage.getItem('hiuly_sub_orders')) || [
         shopName: 'Mộc Florist',
         customerName: 'Nguyễn Thanh Hằng',
         phone: '0912345678',
+        customerEmail: 'khachhang@gmail.com',
         address: 'Số 42 Đinh Tiên Hoàng, Hoàn Kiếm, Hà Nội',
         deliveryDate: '2026-10-30',
         deliveryTime: '08:00 - 10:00',
         cardMsg: 'Chúc mừng sinh nhật em gái yêu quý! ❤️',
-        items: [{ title: 'Bó Hoa Hồng Baby Phấn Khổng Lồ Sweet Romance', price: 185000, qty: 1 }],
+        items: [{ id: 'fl-001', title: 'Bó Hoa Hồng Baby Phấn Khổng Lồ Sweet Romance', price: 185000, qty: 1 }],
         subtotal: 185000,
         commissionFee: 14800,
         vendorNet: 170200,
-        status: 'wc-crafting-flowers',
-        statusText: '🌸 Đang cắm hoa',
+        status: 'wc-completed',
+        statusText: '✅ Giao thành công',
+        hasReviewed: false,
         createdAt: '2026-10-28 09:30'
     }
 ];
 
 let productReviews = JSON.parse(localStorage.getItem('hiuly_reviews')) || SEED_PRODUCT_REVIEWS;
+let chatHistories = JSON.parse(localStorage.getItem('hiuly_chat_histories')) || {};
 
 // SPA ROUTING & NAVIGATION STATE (REQUIREMENT 4)
 let currentView = 'home'; // 'home', 'storefront', 'product'
@@ -1101,6 +1113,8 @@ let currentPdpProductId = 'fl-01';
 let currentPdpSelectedSize = 'standard';
 let currentFromVendorId = null;
 let currentFormReviewStar = 5;
+let currentOrderReviewStar = 5;
+let currentMyOrdersFilterTab = 'all';
 
 // GPS & RADIUS STATE (REQUIREMENT 1)
 let userGpsCoords = null; // { lat, lng }
@@ -1128,12 +1142,14 @@ function showToast(message) {
 
 function saveState() {
     localStorage.setItem('hiuly_products', JSON.stringify(marketplaceProducts));
+    localStorage.setItem('hiuly_vendors', JSON.stringify(VENDORS));
     localStorage.setItem('hiuly_users', JSON.stringify(users));
     localStorage.setItem('hiuly_current_user', JSON.stringify(currentUser));
     localStorage.setItem('hiuly_cart', JSON.stringify(cart));
     localStorage.setItem('hiuly_sub_orders', JSON.stringify(subOrders));
     localStorage.setItem('hiuly_reviews', JSON.stringify(productReviews));
     localStorage.setItem('hiuly_wishlist', JSON.stringify(wishlist));
+    localStorage.setItem('hiuly_chat_histories', JSON.stringify(chatHistories));
 }
 
 // =============================================================================
@@ -1497,26 +1513,105 @@ function renderPdpRecommendations(currentProdId) {
     `).join('');
 }
 
-// --- 7. LOYALTY POINTS & CHECKOUT SUMMARY BREAKDOWN (NÂNG CAO 5.1 & 5.2) ---
+// --- 7. CHECKOUT VOUCHER APPLICATION & REALTIME TOTAL RECALCULATION (REQUIREMENT 9) ---
+function applyCheckoutVoucher() {
+    const input = document.getElementById('co-voucher-input');
+    const code = input ? input.value.trim().toUpperCase() : '';
+    if (!code) {
+        showToast('Vui lòng nhập mã voucher!');
+        return;
+    }
+    applyCheckoutVoucherCode(code);
+}
+
+function applyCheckoutVoucherCode(code) {
+    code = code.trim().toUpperCase();
+    const input = document.getElementById('co-voucher-input');
+    if (input) input.value = code;
+
+    const subtotal = cart.reduce((sum, item) => sum + (item.price * item.qty), 0);
+    const statusEl = document.getElementById('co-voucher-status');
+
+    if (code === 'HIULYNEW10') {
+        platformVoucher = code;
+        if (statusEl) {
+            statusEl.style.display = 'block';
+            statusEl.style.color = '#16a34a';
+            statusEl.innerText = '✅ Đã áp dụng mã HIULYNEW10: Giảm 10% toàn sàn!';
+        }
+        showToast('🎉 Áp dụng mã HIULYNEW10: Giảm 10% thành công!');
+    } else if (code === 'FREESHIP50K') {
+        if (subtotal < 499000) {
+            if (statusEl) {
+                statusEl.style.display = 'block';
+                statusEl.style.color = '#e11d48';
+                statusEl.innerText = '⚠️ Mã FREESHIP50K chỉ áp dụng cho đơn từ 499.000đ!';
+            }
+            showToast('⚠️ Mã FREESHIP50K yêu cầu đơn hoa từ 499k!');
+            return;
+        }
+        platformVoucher = code;
+        if (statusEl) {
+            statusEl.style.display = 'block';
+            statusEl.style.color = '#16a34a';
+            statusEl.innerText = '✅ Đã áp dụng mã FREESHIP50K: Miễn phí giao hỏa tốc tối đa 50k!';
+        }
+        showToast('🎉 Áp dụng mã FREESHIP50K thành công!');
+    } else if (code === 'HOA50K') {
+        platformVoucher = code;
+        if (statusEl) {
+            statusEl.style.display = 'block';
+            statusEl.style.color = '#16a34a';
+            statusEl.innerText = '✅ Đã áp dụng mã HOA50K: Giảm trực tiếp 50.000đ!';
+        }
+        showToast('🎉 Áp dụng mã HOA50K thành công!');
+    } else {
+        if (statusEl) {
+            statusEl.style.display = 'block';
+            statusEl.style.color = '#e11d48';
+            statusEl.innerText = '❌ Mã voucher không tồn tại hoặc đã hết hạn!';
+        }
+        showToast('❌ Mã voucher không hợp lệ!');
+        return;
+    }
+
+    calculateCheckoutFinalAmount();
+}
+
 function calculateCheckoutFinalAmount() {
     const subtotal = cart.reduce((sum, item) => sum + (item.price * item.qty), 0);
-    const voucherDisc = platformVoucher === 'HIULYNEW10' ? Math.round(subtotal * 0.1) : 0;
-    
-    const loyaltyCb = document.getElementById('use-loyalty-points');
+    let voucherDisc = 0;
+    let shippingFee = 25000;
+
+    if (platformVoucher === 'HIULYNEW10') {
+        voucherDisc = Math.round(subtotal * 0.1);
+    } else if (platformVoucher === 'FREESHIP50K') {
+        voucherDisc = 50000;
+        shippingFee = 0;
+    } else if (platformVoucher === 'HOA50K') {
+        voucherDisc = 50000;
+    }
+
+    const loyaltyCb = document.getElementById('co-use-loyalty-pts') || document.getElementById('use-loyalty-points');
     const loyaltyDisc = (loyaltyCb && loyaltyCb.checked) ? 25000 : 0;
 
     const rowLoyalty = document.getElementById('row-loyalty-discount');
     if (rowLoyalty) rowLoyalty.style.display = loyaltyDisc > 0 ? 'flex' : 'none';
 
-    const finalTotal = Math.max(0, subtotal - voucherDisc - loyaltyDisc);
+    const finalTotal = Math.max(0, subtotal + shippingFee - voucherDisc - loyaltyDisc);
 
-    const subEl = document.getElementById('co-subtotal-val');
-    const vEl = document.getElementById('co-voucher-discount');
-    const finalEl = document.getElementById('co-final-total');
+    // Update Checkout UI elements (handling both sets of IDs for full compatibility)
+    const subEl = document.getElementById('co-subtotal-text') || document.getElementById('co-subtotal-val');
+    const vEl = document.getElementById('co-voucher-discount-text') || document.getElementById('co-voucher-discount');
+    const shipEl = document.getElementById('co-shipping-fee-text');
+    const ptsEl = document.getElementById('co-points-discount-text');
+    const finalEl = document.getElementById('co-total-final') || document.getElementById('co-final-total');
     const vqEl = document.getElementById('vq-amount');
 
     if (subEl) subEl.innerText = formatCurrency(subtotal);
     if (vEl) vEl.innerText = `-${formatCurrency(voucherDisc)}`;
+    if (shipEl) shipEl.innerText = formatCurrency(shippingFee);
+    if (ptsEl) ptsEl.innerText = `-${formatCurrency(loyaltyDisc)}`;
     if (finalEl) finalEl.innerText = formatCurrency(finalTotal);
     if (vqEl) vqEl.innerText = formatCurrency(finalTotal);
 
@@ -1996,6 +2091,20 @@ function setFormStar(rating) {
 }
 
 function scrollToReviewForm() {
+    // BUG 5 FIX: kiểm tra user có đơn hàng hoàn thành với sản phẩm này không
+    if (!currentUser) {
+        showToast('⚠️ Vui lòng đăng nhập để đánh giá sản phẩm!');
+        return;
+    }
+    const hasCompletedOrder = subOrders.some(o =>
+        (o.phone === currentUser.phone || o.customerEmail === currentUser.email) &&
+        o.status === 'wc-completed' &&
+        o.items && o.items.some(i => i.id === currentPdpProductId)
+    );
+    if (!hasCompletedOrder) {
+        showToast('⚠️ Bạn chỉ có thể đánh giá sản phẩm sau khi đã mua và nhận hàng thành công!');
+        return;
+    }
     const el = document.getElementById('pdp-add-review-form-box');
     if (el) el.scrollIntoView({ behavior: 'smooth' });
 }
@@ -2075,8 +2184,25 @@ function switchSellerCenterTab(tabName) {
 }
 
 function renderSellerCenterView() {
-    const vId = currentUser?.vendorId || 'vnd-01';
-    const v = VENDORS.find(vnd => vnd.id === vId) || VENDORS[0];
+    if (!currentUser || currentUser.role !== 'vendor') {
+        openVendorRegistrationModal();
+        return;
+    }
+    const vId = currentUser.vendorId;
+    let v = VENDORS.find(vnd => vnd.id === vId);
+    if (!v) {
+        v = {
+            id: vId || ('vnd-usr-' + Date.now()),
+            shopName: 'Tiệm Hoa của ' + (currentUser.name || 'tôi'),
+            slug: 'tiem-hoa-' + Date.now(),
+            address: 'Hà Nội',
+            walletBalance: 0,
+            walletPending: 0
+        };
+        currentUser.vendorId = v.id;
+        VENDORS.push(v);
+        saveState();
+    }
 
     document.getElementById('sc-shop-name').innerText = v.shopName;
     document.getElementById('sc-shop-address').innerText = `📍 ${v.address}`;
@@ -2353,6 +2479,13 @@ function renderProducts(searchQuery = '') {
             const maxKm = parseFloat(activeRadiusLimit);
             if (p.distanceKm > maxKm) return false;
         }
+
+        // Price range filter
+        const priceFilter = document.getElementById('price-range-select') ? document.getElementById('price-range-select').value : 'all';
+        if (priceFilter === 'under200' && p.price >= 200000) return false;
+        if (priceFilter === '200-500' && (p.price < 200000 || p.price > 500000)) return false;
+        if (priceFilter === '500-1000' && (p.price < 500000 || p.price > 1000000)) return false;
+        if (priceFilter === 'over1000' && p.price <= 1000000) return false;
 
         // Search query
         if (!normQuery) return true;
@@ -2748,7 +2881,7 @@ function openCheckoutModal() {
 function handlePlaceOrder(event) {
     event.preventDefault();
 
-    const consentCb = document.getElementById('co-consent-checkbox');
+    const consentCb = document.getElementById('co-consent-checkbox') || document.getElementById('co-agree-terms');
     if (consentCb && !consentCb.checked) {
         alert('Vui lòng tích đồng ý với Chính sách bảo mật & bảo vệ dữ liệu cá nhân (Nghị định 13/2023/NĐ-CP) để hoàn tất đơn hàng!');
         return;
@@ -2762,6 +2895,18 @@ function handlePlaceOrder(event) {
     const cardMsg = document.getElementById('co-card-msg').value;
 
     const parentOrderId = document.getElementById('vq-memo').innerText;
+
+    // Deduct stock for all ordered flower products (Requirement 8: Tự cập nhật số tồn kho)
+    cart.forEach(item => {
+        const prodId = item.id || (item.cartItemId ? item.cartItemId.split('-')[0] : null);
+        const prod = marketplaceProducts.find(p => p.id === prodId || p.title === item.title);
+        if (prod) {
+            prod.stock = Math.max(0, (prod.stock !== undefined ? prod.stock : 20) - item.qty);
+            if (prod.stock === 0) {
+                prod.inStock = false;
+            }
+        }
+    });
 
     const grouped = {};
     cart.forEach(item => {
@@ -2790,6 +2935,7 @@ function handlePlaceOrder(event) {
             vendorId: v.id,
             shopName: v.shopName,
             customerName: name,
+            customerEmail: currentUser ? currentUser.email : '',
             phone: phone,
             address: address,
             deliveryDate: date,
@@ -2801,35 +2947,51 @@ function handlePlaceOrder(event) {
             vendorNet: netVendor,
             status: 'wc-crafting-flowers',
             statusText: '🌸 Đang cắm hoa',
+            hasReviewed: false,
             createdAt: new Date().toLocaleString('vi-VN')
         };
 
         subOrders.unshift(subOrder);
         createdSuborders.push(subOrder);
-        v.walletPending += netVendor;
+        v.walletPending = (v.walletPending || 0) + netVendor;
         subIndex++;
     }
 
     cart = [];
     saveState();
     updateCartBadge();
+    renderProducts(); // Refresh catalog with updated stocks
     closeModal('checkout-modal');
 
-    alert(`🎉 ĐẶT HOA THÀNH CÔNG!\\nMã đơn mẹ: ${parentOrderId}\\nĐơn hàng đã được tách tự động cho ${createdSuborders.length} tiệm hoa phụ trách.`);
+    alert(`🎉 ĐẶT HOA THÀNH CÔNG!\nMã đơn mẹ: ${parentOrderId}\nĐơn hàng đã được tách tự động cho ${createdSuborders.length} tiệm hoa phụ trách.`);
     openMyOrdersModal();
 }
 
 function updateSubOrderStatus(subOrderId, newStatus) {
     const o = subOrders.find(ord => ord.id === subOrderId);
     if (!o) return;
+    const oldStatus = o.status;
     o.status = newStatus;
     if (newStatus === 'wc-crafting-flowers') o.statusText = '🌸 Đang cắm hoa';
     if (newStatus === 'wc-packed-flowers') o.statusText = '📦 Đã đóng gói';
     if (newStatus === 'wc-delivering-flowers') o.statusText = '🛵 Đang giao hỏa tốc';
     if (newStatus === 'wc-completed') o.statusText = '✅ Giao thành công';
+    if (newStatus === 'tra_hang_hoan_tien') o.statusText = '🔄 Trả hàng / Hoàn tiền';
+
+    // Auto settlement to vendor wallet upon delivery completion
+    if (newStatus === 'wc-completed' && oldStatus !== 'wc-completed') {
+        const v = VENDORS.find(vnd => vnd.id === o.vendorId);
+        if (v) {
+            v.walletPending = Math.max(0, (v.walletPending || 0) - o.vendorNet);
+            v.walletBalance = (v.walletBalance || 0) + o.vendorNet;
+        }
+    }
 
     saveState();
     renderSellerCenterView();
+    if (!document.getElementById('my-orders-modal').classList.contains('hidden')) {
+        openMyOrdersModal(currentMyOrdersFilterTab);
+    }
     showToast(`Đã chuyển đơn ${subOrderId} sang "${o.statusText}"`);
 }
 
@@ -2928,15 +3090,46 @@ function handleLoginSubmit(e) {
 
 function handleRegisterSubmit(e) {
     e.preventDefault();
-    const name = document.getElementById('reg-name').value;
+    const name = document.getElementById('reg-name').value.trim();
     const email = document.getElementById('reg-email').value.trim();
-    const phone = document.getElementById('reg-phone').value;
+    const phone = document.getElementById('reg-phone').value.trim();
     const pass = document.getElementById('reg-password').value;
     const isFloristCheck = document.getElementById('reg-is-florist').checked;
 
     if (users.some(u => u.email.toLowerCase() === email.toLowerCase())) {
         alert('Email này đã tồn tại! Vui lòng chọn Đăng Nhập.');
         return;
+    }
+
+    let newVendorId = null;
+    if (isFloristCheck) {
+        newVendorId = 'vnd-usr-' + Date.now();
+        const newVendor = {
+            id: newVendorId,
+            shopName: 'Tiệm Hoa của ' + name,
+            slug: 'tiem-hoa-' + Date.now(),
+            badge: 'favorite',
+            badgeText: 'TIỆM MỚI',
+            rating: 5.0,
+            soldCount: 0,
+            chatResponseRate: 100,
+            districtKey: 'hoankiem',
+            districtName: 'Hoàn Kiếm, Hà Nội',
+            lat: 21.0285,
+            lng: 105.8542,
+            address: 'Số 1 Phố Tràng Tiền, Hoàn Kiếm, Hà Nội',
+            avatar: 'assets/images/flower_1.png',
+            banner: 'assets/images/QAIE7805.WEBP',
+            bio: `Tiệm hoa tươi của ${name} - Cam kết 100% hoa tươi cắm mới trong ngày giao hỏa tốc.`,
+            commissionRate: 8.0,
+            walletBalance: 0,
+            walletPending: 0,
+            bankName: 'Vietcombank',
+            bankAccountNo: '0000000000',
+            bankAccountName: name,
+            cccd: ''
+        };
+        VENDORS.push(newVendor);
     }
 
     const newUser = {
@@ -2946,7 +3139,7 @@ function handleRegisterSubmit(e) {
         phone,
         password: pass,
         role: isFloristCheck ? 'vendor' : 'buyer',
-        vendorId: isFloristCheck ? 'vnd-01' : null,
+        vendorId: newVendorId,
         avatar: 'assets/images/flower_1.png'
     };
 
@@ -2973,52 +3166,318 @@ function handleVendorRegistrationSubmit(e) {
     e.preventDefault();
     if (!currentUser) return;
 
-    const shopName = document.getElementById('vreg-shop-name').value;
+    const shopName = document.getElementById('vreg-shop-name').value.trim();
+    const districtKey = document.getElementById('vreg-district') ? document.getElementById('vreg-district').value : 'hoankiem';
+    const cccd = document.getElementById('vreg-cccd') ? document.getElementById('vreg-cccd').value.trim() : '';
+    const bankName = document.getElementById('vreg-bank') ? document.getElementById('vreg-bank').value.trim() : '';
+    const bankAccountNo = document.getElementById('vreg-acc-no') ? document.getElementById('vreg-acc-no').value.trim() : '';
+
+    const regionInfo = HANOI_REGIONS[districtKey] || { name: 'Hà Nội', lat: 21.0285, lng: 105.8542 };
+    const newVendorId = 'vnd-usr-' + Date.now();
+
     currentUser.role = 'vendor';
-    currentUser.vendorId = 'vnd-01';
+    currentUser.vendorId = newVendorId;
+
+    // Create a complete, independent vendor object for this user (Requirement 7: Không vào trang Ad sẵn có)
+    const newVendor = {
+        id: newVendorId,
+        shopName: shopName,
+        slug: removeVietnameseTones(shopName).replace(/\s+/g, '-'),
+        badge: 'favorite',
+        badgeText: 'TIỆM MỚI',
+        rating: 5.0,
+        soldCount: 0,
+        chatResponseRate: 100,
+        districtKey: districtKey,
+        districtName: regionInfo.name,
+        lat: regionInfo.lat,
+        lng: regionInfo.lng,
+        address: `Khu vực ${regionInfo.name}`,
+        avatar: 'assets/images/flower_1.png',
+        banner: 'assets/images/QAIE7805.WEBP',
+        bio: `Tiệm hoa tươi ${shopName} - Phục vụ hoa nghệ thuật giao hỏa tốc tại ${regionInfo.name}.`,
+        commissionRate: 8.0,
+        walletBalance: 0,
+        walletPending: 0,
+        bankName: bankName,
+        bankAccountNo: bankAccountNo,
+        bankAccountName: currentUser.name,
+        cccd: cccd
+    };
+    VENDORS.push(newVendor);
 
     saveState();
     updateAuthUI();
     closeModal('vendor-register-modal');
-    showToast(`🎉 CHÚC MỪNG! Gian hàng "${shopName}" đã được kích hoạt.`);
+    showToast(`🎉 CHÚC MỪNG! Gian hàng "${shopName}" đã được kích hoạt thành công.`);
     openSellerCenter();
 }
 
-function openMyOrdersModal() {
+// =============================================================================
+// MY ORDERS & SHOPEE-STYLE VISUAL JOURNEY TRACKING (REQUIREMENT 4 & 5)
+// =============================================================================
+function filterMyOrdersTab(status) {
+    currentMyOrdersFilterTab = status;
+    document.querySelectorAll('.orders-tab-btn').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.tab === status);
+    });
+    openMyOrdersModal(status);
+}
+
+function openMyOrdersModal(statusFilter = currentMyOrdersFilterTab || 'all') {
     if (!requireAuth()) return;
     const container = document.getElementById('my-orders-list-container');
     if (!container) return;
 
-    if (subOrders.length === 0) {
-        container.innerHTML = '<p style="text-align:center; padding:24px; color:#64748b;">Bạn chưa có đơn đặt hoa nào.</p>';
+    currentMyOrdersFilterTab = statusFilter;
+
+    // Filter strictly by current logged-in user (Requirement 4: User chỉ thấy đơn của mình)
+    const userOrders = subOrders.filter(o => {
+        if (!currentUser) return false;
+        return (currentUser.phone && o.phone === currentUser.phone) ||
+               (currentUser.email && o.customerEmail === currentUser.email) ||
+               (currentUser.name && o.customerName === currentUser.name);
+    });
+
+    // Update Tab Badges
+    const cntAll = userOrders.length;
+    const cntCrafting = userOrders.filter(o => o.status === 'wc-crafting-flowers').length;
+    const cntPacked = userOrders.filter(o => o.status === 'wc-packed-flowers').length;
+    const cntDelivering = userOrders.filter(o => o.status === 'wc-delivering-flowers').length;
+    const cntCompleted = userOrders.filter(o => o.status === 'wc-completed').length;
+    const cntRefund = userOrders.filter(o => o.status === 'tra_hang_hoan_tien').length;
+
+    const elAll = document.getElementById('tab-cnt-all'); if (elAll) elAll.innerText = cntAll;
+    const elCraft = document.getElementById('tab-cnt-crafting'); if (elCraft) elCraft.innerText = cntCrafting;
+    const elPack = document.getElementById('tab-cnt-packed'); if (elPack) elPack.innerText = cntPacked;
+    const elDeliv = document.getElementById('tab-cnt-delivering'); if (elDeliv) elDeliv.innerText = cntDelivering;
+    const elComp = document.getElementById('tab-cnt-completed'); if (elComp) elComp.innerText = cntCompleted;
+    const elRef = document.getElementById('tab-cnt-refund'); if (elRef) elRef.innerText = cntRefund;
+
+    document.querySelectorAll('.orders-tab-btn').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.tab === statusFilter);
+    });
+
+    let displayOrders = userOrders;
+    if (statusFilter !== 'all') {
+        displayOrders = userOrders.filter(o => o.status === statusFilter);
+    }
+
+    if (displayOrders.length === 0) {
+        container.innerHTML = `
+            <div style="text-align:center; padding:48px 20px;">
+                <div style="font-size:52px; margin-bottom:12px;">🌸</div>
+                <h4 style="font-size:16px; color:#1e293b; margin:0 0 6px 0;">Không có đơn hàng nào trong mục này</h4>
+                <p style="color:#64748b; font-size:13px; margin:0 0 16px 0;">Hãy khám phá các mẫu hoa tươi nghệ thuật hỏa tốc ngay hôm nay!</p>
+                <button type="button" class="btn-primary" style="padding:10px 24px;" onclick="closeModal('my-orders-modal'); navigateTo('home');">
+                    🌹 Khám Phá Hoa Tươi Ngay
+                </button>
+            </div>`;
     } else {
-        container.innerHTML = subOrders.map(o => `
-            <div style="background:#f8fafc; border:1px solid #e2e8f0; padding:16px; border-radius:12px; margin-bottom:16px;">
-                <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+        container.innerHTML = displayOrders.map(o => {
+            const steps = [
+                { key: 'wc-crafting-flowers', label: '🌸 Đang cắm hoa', icon: '1' },
+                { key: 'wc-packed-flowers', label: '📦 Đã đóng gói', icon: '2' },
+                { key: 'wc-delivering-flowers', label: '🛵 Đang giao', icon: '3' },
+                { key: 'wc-completed', label: '✅ Hoàn thành', icon: '4' }
+            ];
+
+            const currentIdx = steps.findIndex(s => s.key === o.status);
+            const activeStep = currentIdx >= 0 ? currentIdx : 0;
+            const progressWidth = (activeStep / 3) * 100;
+
+            const stepperHtml = `
+                <div class="shopee-stepper">
+                    <div class="shopee-stepper-progress" style="width: ${progressWidth}%;"></div>
+                    ${steps.map((st, i) => `
+                        <div class="stepper-node ${i <= activeStep ? (i === activeStep ? 'active' : 'done') : ''}">
+                            <div class="stepper-circle">${i < activeStep ? '✓' : st.icon}</div>
+                            <span>${st.label}</span>
+                        </div>
+                    `).join('')}
+                </div>
+            `;
+
+            const reviewBtn = (o.status === 'wc-completed')
+                ? (o.hasReviewed
+                    ? `<span style="display:inline-flex; align-items:center; gap:4px; color:#15803d; font-size:12px; font-weight:700; background:#dcfce7; padding:4px 10px; border-radius:12px;">✅ Đã đánh giá</span>`
+                    : `<button type="button" class="btn-primary" style="font-size:12px; padding:6px 14px;" onclick="openOrderReviewModal('${o.id}')">⭐ Viết Đánh Giá</button>`)
+                : '';
+
+            const refundBtn = (o.status !== 'wc-completed' && o.status !== 'tra_hang_hoan_tien')
+                ? `<button type="button" class="btn-secondary" style="font-size:12px; padding:6px 12px;" onclick="handleRequestRefund('${o.id}')">🔄 Hoàn Tiền</button>`
+                : '';
+
+            const vatBtn = `<button type="button" class="btn-secondary" style="font-size:12px; padding:6px 12px;" onclick="openVatInvoiceModal('${o.id}')">🧾 In Hóa Đơn</button>`;
+
+            return `
+            <div style="background:#ffffff; border:1px solid #e2e8f0; padding:18px; border-radius:14px; margin-bottom:16px; box-shadow:0 2px 8px rgba(0,0,0,0.03);">
+                <div style="display:flex; justify-content:space-between; align-items:flex-start; margin-bottom:12px; border-bottom:1px solid #f1f5f9; padding-bottom:10px; flex-wrap:wrap; gap:8px;">
                     <div>
-                        <strong style="color:#e11d48; font-size:15px;">Mã Đơn Con: ${o.id}</strong>
-                        <span style="font-size:12px; color:#64748b; display:block;">Tiệm: <strong>${o.shopName}</strong></span>
+                        <div style="display:flex; align-items:center; gap:8px;">
+                            <strong style="color:#e11d48; font-size:15px;">Đơn #${o.id}</strong>
+                            <span class="badge-mall" style="font-size:10px;">${o.shopName}</span>
+                        </div>
+                        <small style="color:#94a3b8; font-size:11px;">Thời gian đặt: ${o.createdAt || 'Hôm nay'}</small>
                     </div>
-                    <span class="status-badge-flower status-crafting">${o.statusText}</span>
+                    <span class="status-badge-flower" style="background:${o.status==='wc-completed'?'#dcfce7':o.status==='wc-delivering-flowers'?'#dbeafe':'#fff1f2'}; color:${o.status==='wc-completed'?'#15803d':o.status==='wc-delivering-flowers'?'#1d4ed8':'#be185d'}; font-weight:700; padding:4px 12px; border-radius:20px; font-size:12px;">
+                        ${o.statusText}
+                    </span>
                 </div>
-                <p><strong>Người nhận:</strong> ${o.customerName} - ${o.phone}</p>
-                <p><strong>Hẹn ngày giao:</strong> ${o.deliveryDate} (${o.deliveryTime})</p>
-                ${o.cardMsg ? `<p style="color:#be185d; font-style:italic;">💌 Lời chúc thiệp: "${o.cardMsg}"</p>` : ''}
-                <div style="margin:10px 0; border-top:1px dashed #cbd5e1; padding-top:10px;">
-                    ${o.items.map(i => `<div style="font-size:13px;">• ${i.title} (x${i.qty})</div>`).join('')}
+
+                ${o.status !== 'tra_hang_hoan_tien' ? stepperHtml : `<div style="background:#fff1f2; border:1px solid #fecdd3; border-radius:8px; padding:8px 12px; font-size:12px; color:#be185d; margin:10px 0;"><strong>Yêu cầu hoàn tiền:</strong> ${o.refundReason || 'Đang thẩm định giải quyết trong 15 phút'}</div>`}
+
+                <div style="font-size:13px; color:#334155; margin:10px 0; background:#f8fafc; border-radius:8px; padding:10px;">
+                    <div><strong>👤 Người nhận:</strong> ${o.customerName} - ${o.phone}</div>
+                    <div><strong>📅 Hẹn giao:</strong> ${o.deliveryDate} (${o.deliveryTime})</div>
+                    <div><strong>📍 Địa chỉ:</strong> ${o.address || 'Hà Nội'}</div>
+                    ${o.cardMsg ? `<div style="color:#be185d; font-style:italic; margin-top:4px;">💌 Thiệp mừng: "${o.cardMsg}"</div>` : ''}
                 </div>
-                <div style="display:flex; justify-content:space-between; align-items:center; border-top:1px solid #e2e8f0; padding-top:8px;">
-                    <button class="btn-visit-shop-sm" onclick="handleChatClick('${o.vendorId}')">Chat với Tiệm 💬</button>
-                    <p style="font-weight:800; font-size:15px; color:#be185d;">Tổng: ${formatCurrency(o.subtotal)}</p>
+
+                <div style="margin:12px 0;">
+                    ${o.items.map(i => `
+                        <div style="display:flex; align-items:center; justify-content:space-between; font-size:13px; padding:4px 0; border-bottom:1px dashed #f1f5f9;">
+                            <span>• <strong>${i.title}</strong> (x${i.qty})</span>
+                            <strong style="color:#e11d48;">${formatCurrency(i.price * i.qty)}</strong>
+                        </div>
+                    `).join('')}
                 </div>
-            </div>
-        `).join('');
+
+                <div style="display:flex; justify-content:space-between; align-items:center; border-top:1px solid #f1f5f9; padding-top:12px; flex-wrap:wrap; gap:8px;">
+                    <div style="display:flex; gap:8px; flex-wrap:wrap;">
+                        <button type="button" class="btn-visit-shop-sm" onclick="handleChatClick('${o.vendorId}')">💬 Chat Tiệm</button>
+                        ${reviewBtn}
+                        ${refundBtn}
+                        ${vatBtn}
+                    </div>
+                    <div style="text-align:right;">
+                        <span style="font-size:12px; color:#64748b;">Tổng thanh toán: </span>
+                        <strong style="font-size:17px; color:#e11d48;">${formatCurrency(o.subtotal)}</strong>
+                    </div>
+                </div>
+            </div>`;
+        }).join('');
     }
 
     document.getElementById('my-orders-modal').classList.remove('hidden');
     if (window.lucide) lucide.createIcons();
 }
 
+// =============================================================================
+// DEDICATED ORDER REVIEW MODAL (REQUIREMENT 6: ĐÁNH GIÁ SAU KHI MUA HÀNG)
+// =============================================================================
+function openOrderReviewModal(orderId) {
+    const o = subOrders.find(ord => ord.id === orderId);
+    if (!o) return;
+    if (o.status !== 'wc-completed') {
+        showToast('⚠️ Bạn chỉ có thể đánh giá sau khi đơn hàng được giao thành công!');
+        return;
+    }
+
+    document.getElementById('rev-order-id').value = orderId;
+    const firstItem = o.items && o.items[0] ? o.items[0] : { id: 'fl-001', title: 'Hoa Tươi' };
+    const prodId = firstItem.id || 'fl-001';
+    document.getElementById('rev-product-id').value = prodId;
+    document.getElementById('review-order-subtitle').innerText = `Mã đơn hàng: ${o.id} • Tiệm hoa: ${o.shopName}`;
+
+    const prod = marketplaceProducts.find(p => p.id === prodId || p.title === firstItem.title) || firstItem;
+    const previewBox = document.getElementById('review-product-preview');
+    if (previewBox) {
+        previewBox.innerHTML = `
+            <img src="${prod.image || 'assets/images/flower_1.png'}" style="width:50px; height:50px; border-radius:8px; object-fit:cover;">
+            <div>
+                <strong style="font-size:13px; color:#0f172a; display:block;">${prod.title}</strong>
+                <small style="color:#64748b; font-size:11px;">Phân loại: ${firstItem.size || 'Tiêu chuẩn'} • Số lượng: ${firstItem.qty || 1}</small>
+            </div>
+        `;
+    }
+
+    setOrderReviewStar(5);
+    document.getElementById('order-rev-comment').value = '';
+    document.getElementById('order-review-modal').classList.remove('hidden');
+}
+
+function setOrderReviewStar(star) {
+    currentOrderReviewStar = star;
+    const btns = document.querySelectorAll('#order-star-picker .review-star-btn');
+    btns.forEach((btn, idx) => {
+        btn.classList.toggle('active', idx < star);
+    });
+    const labels = [
+        '1/5 Sao - Rất tệ',
+        '2/5 Sao - Chưa hài lòng',
+        '3/5 Sao - Bình thường',
+        '4/5 Sao - Hài lòng',
+        '5/5 Sao - Cực kỳ hài lòng & hoa rất tươi!'
+    ];
+    const textEl = document.getElementById('order-star-text');
+    if (textEl) textEl.innerText = labels[star - 1] || `${star}/5 Sao`;
+}
+
+function handleOrderReviewSubmit(e) {
+    e.preventDefault();
+    const orderId = document.getElementById('rev-order-id').value;
+    const prodId = document.getElementById('rev-product-id').value;
+    const comment = document.getElementById('order-rev-comment').value.trim();
+    const photo = document.getElementById('order-rev-photo').value;
+
+    const o = subOrders.find(ord => ord.id === orderId);
+    if (!o) return;
+
+    o.hasReviewed = true;
+
+    // Add review to verified reviews list
+    const prod = marketplaceProducts.find(p => p.id === prodId) || {};
+    if (!productReviews[prodId]) {
+        productReviews[prodId] = (typeof getDefaultReviewsForProduct === 'function') 
+            ? getDefaultReviewsForProduct(prod) 
+            : [];
+    }
+
+    const newRev = {
+        id: 'rev-' + Date.now(),
+        author: currentUser ? currentUser.name : o.customerName,
+        rating: currentOrderReviewStar,
+        date: 'Vừa xong',
+        comment: comment,
+        variant: (o.items && o.items[0] && o.items[0].size) || 'Tiêu Chuẩn',
+        photos: photo ? [photo] : ['assets/images/flower_1.png'],
+        likes: 0
+    };
+    productReviews[prodId].unshift(newRev);
+
+    // Recalculate product rating
+    if (prod) {
+        const total = productReviews[prodId].length;
+        const avg = productReviews[prodId].reduce((sum, r) => sum + r.rating, 0) / (total || 1);
+        prod.rating = parseFloat(avg.toFixed(1));
+    }
+
+    saveState();
+    closeModal('order-review-modal');
+    showToast('🎉 Cảm ơn bạn! Đánh giá đã được đăng thành công và cộng 10.000 điểm thưởng!');
+
+    // Refresh My Orders view
+    openMyOrdersModal(currentMyOrdersFilterTab);
+
+    // If viewing PDP, refresh reviews
+    if (currentView === 'product') {
+        renderProductReviews(prodId);
+    }
+}
+
+function checkPdpReviewEligibility() {
+    if (!currentUser) {
+        openAuthModal('login');
+        showToast('Vui lòng đăng nhập để kiểm tra đơn hàng!');
+        return;
+    }
+    openMyOrdersModal('wc-completed');
+}
+
+// =============================================================================
+// ISOLATED PER-SHOP AI CHAT ENGINE (REQUIREMENT 1 & 2)
+// =============================================================================
 function handleChatClick(vendorId) {
     if (!requireAuth()) return;
     openFloristChat(vendorId);
@@ -3028,38 +3487,203 @@ function openFloristChat(vendorId) {
     const v = VENDORS.find(vnd => vnd.id === vendorId) || VENDORS[0];
     currentChatVendor = v;
 
-    document.getElementById('chat-shop-title').innerText = v.shopName;
+    const titleEl = document.getElementById('chat-shop-title');
+    const avatarEl = document.getElementById('chat-shop-avatar');
+    if (titleEl) titleEl.innerText = v.shopName;
+    if (avatarEl) avatarEl.innerHTML = `<img src="${v.avatar}" style="width:24px; height:24px; border-radius:50%; object-fit:cover;">`;
+
+    // Render persistent chat history for THIS vendor only (Requirement 2: Cách ly chat giữa các shop)
+    renderChatMessages(v.id);
+
     document.getElementById('florist-chat-modal').classList.remove('hidden');
     if (window.lucide) lucide.createIcons();
 }
 
-function handleSendChatMessage(e) {
-    e.preventDefault();
+function renderChatMessages(vendorId) {
+    const container = document.getElementById('chat-messages-container');
+    if (!container) return;
+
+    if (!chatHistories[vendorId] || chatHistories[vendorId].length === 0) {
+        const v = VENDORS.find(vnd => vnd.id === vendorId) || VENDORS[0];
+        chatHistories[vendorId] = [
+            {
+                sender: 'bot',
+                text: `🌸 Dạ chào bạn! Tiệm hoa ${v.shopName} rất vui được phục vụ bạn. Tiệm có thể tư vấn mẫu hoa, thiết kế riêng, in thiệp miễn phí hoặc giao hoa hỏa tốc 45 phút - 2 giờ ạ! Bạn đang cần tìm hoa cho dịp gì ạ? 💐`,
+                time: 'Vừa xong'
+            }
+        ];
+    }
+
+    const messages = chatHistories[vendorId];
+    container.innerHTML = messages.map(m => `
+        <div class="chat-bubble ${m.sender === 'user' ? 'user' : 'bot'}">
+            ${m.text}
+            <small style="display:block; font-size:10px; opacity:0.7; margin-top:4px; text-align:${m.sender === 'user' ? 'right' : 'left'};">${m.time || ''}</small>
+        </div>
+    `).join('');
+
+    container.scrollTop = container.scrollHeight;
+}
+
+function sendQuickChatPrompt(promptText) {
     const input = document.getElementById('chat-input-text');
+    if (!input) return;
+    input.value = promptText;
+    handleSendChatMessage(new Event('submit'));
+}
+
+// AI Chat Responses Knowledge Engine (Requirement 1: AI Chat đa dạng hơn)
+const AI_CHAT_RESPONSES = {
+    price: [
+        'Dạ bạn hỏi về mức giá hoa tươi ạ! Tại {shopName}, hoa tươi thiết kế có mức giá cơ sở từ 160.000đ đến 1.800.000đ tùy loại hoa và kích cỡ. Đặc biệt hôm nay tiệm đang áp dụng mã giảm giá HOA50K giảm trực tiếp 50.000đ đấy ạ!',
+        'Chào bạn! Mức giá các mẫu hoa tại {shopName} rất phong phú: Bó hoa tươi sinh nhật từ 180k - 350k, kệ hoa khai trương từ 650k - 1tr2, và Lan Hồ Điệp đại sảnh từ 800k. Bạn có mức ngân sách dự kiến bao nhiêu để tiệm gợi ý mẫu phù hợp nhất ạ?',
+        'Dạ {shopName} cam kết mức giá minh bạch, niêm yết rõ ràng và KHÔNG tăng giá ngày lễ. Bạn cần tiệm tư vấn mẫu trong tầm giá bao nhiêu ạ?'
+    ],
+    delivery: [
+        'Dạ tiệm {shopName} giao hoa hỏa tốc chỉ trong 45 phút - 2 giờ tại toàn bộ các quận Hà Nội và bán kính < 80km! Hoa được đóng hộp carton bảo vệ và túi chống sốc nước để cánh hoa luôn tươi nguyên vẹn ạ!',
+        'Chào bạn! Về vận chuyển, tiệm hỗ trợ giao hẹn giờ chuẩn xác 100% (ví dụ: 8h-10h sáng hoặc 14h-16h chiều). Đặc biệt đơn từ 499k được áp dụng mã FREESHIP50K miễn phí giao hàng toàn sàn ạ!',
+        'Dạ trước khi shipper xuất phát, tiệm {shopName} sẽ chụp ảnh bó hoa thực tế gửi bạn duyệt qua Zalo/Chat. Bạn hoàn toàn ưng ý thì tiệm mới cho giao nên bạn yên tâm tuyệt đối nhé!'
+    ],
+    fresh: [
+        'Dạ tiệm {shopName} cam kết 100% hoa tươi cắt cành trực tiếp trong ngày từ các vườn hoa Đà Lạt và nhập khẩu Ecuador. Tiệm có chính sách ĐỀN BÙ VÀ CẮM MỚI 100% nếu hoa bị dập nát hoặc héo rũ ạ!',
+        'Toàn bộ hoa tại {shopName} được bảo quản lạnh chuẩn kỹ thuật Florist Châu Âu. Mỗi đơn hoa đều được tặng kèm 1 Gói Dưỡng Hoa Chrysal Hà Lan giúp bình hoa tươi bền 5 - 7 ngày bạn nhé!'
+    ],
+    customize: [
+        'Dạ bạn muốn cắm hoa tone màu riêng đúng không ạ! Master Florist tại {shopName} nhận custom theo mọi yêu cầu: tone Pastel dịu ngọt, tone Đỏ Nhung quyền lực, tone Xanh Lam hy vọng hay tone Cam Cháy khởi nghiệp. Bạn thích tone màu nào ạ?',
+        'Chào bạn! Bạn chỉ cần gửi ảnh mẫu bạn thích hoặc mô tả cảm xúc bạn muốn trao gửi, {shopName} sẽ thiết kế tác phẩm hoa độc bản dành riêng cho bạn kèm thiệp in trang trọng miễn phí ạ!'
+    ],
+    birthday: [
+        'Dạ chúc mừng sinh nhật người thân yêu của bạn! Tại {shopName}, các mẫu hoa sinh nhật hot nhất gồm: Bó Hoa Hồng Ohara Trắng Thơm Ngát (360k), Bó Cúc Tana Mộc Mạc Hàn Quốc (180k), và Bó Hồng Đỏ Ecuador Triệu Đô. Bạn tặng cho bạn gái, mẹ hay đồng nghiệp ạ?',
+        'Sinh nhật là dịp đặc biệt! Tiệm {shopName} có tặng kèm thiệp in lời chúc trang trọng và banner sinh nhật thiết kế riêng. Bạn muốn tiệm in lời chúc gì lên thiệp ạ?'
+    ],
+    wedding: [
+        'Dạ xin chúc mừng hạnh phúc của bạn! {shopName} chuyên thiết kế hoa cưới cầm tay cô dâu, hoa cài áo chú rể và hoa trang trí xe cưới tone màu tinh khôi. Bạn dự định tổ chức vào ngày nào ạ?',
+        'Chào bạn! Hoa cưới tại {shopName} được tuyển chọn từ những đóa hồng trắng O’Hara và hoa rum nhập khẩu cao cấp nhất để cô dâu tỏa sáng rạng ngời trong ngày trọng đại ạ!'
+    ],
+    care: [
+        'Dạ để hoa cắm bình tươi lâu trên 5-7 ngày, bạn hãy: 1) Cắt vát gốc cành hoa góc 45 độ bằng kéo sắc; 2) Cho 1/2 gói dưỡng Chrysal vào nước cắm; 3) Tránh để bình hoa dưới ánh nắng trực tiếp hoặc luồng gió điều hòa nhé bạn!',
+        'Mẹo nhỏ từ Florist: Mỗi ngày bạn nên thay nước 1 lần và tỉa bớt lá ngập trong nước để nước không bị vi khuẩn làm thối gốc cành hoa bạn nhé!'
+    ],
+    voucher: [
+        'Dạ tiệm gửi bạn các mã ưu đãi độc quyền toàn sàn hôm nay nhé: 1) HIULYNEW10 (Giảm ngay 10% đơn đầu tiên); 2) FREESHIP50K (Freeship hỏa tốc 50k cho đơn từ 499k); 3) HOA50K (Giảm ngay 50.000đ). Bạn có thể áp dụng ngay ở bước Thanh toán nhé!',
+        'Chào bạn! Hiện sàn HIULY đang có voucher HIULYNEW10 giảm 10% và tích lũy 25.000 Điểm Thưởng VIP. Bạn lưu mã để dùng khi đặt hoa nhé!'
+    ],
+    default: [
+        'Dạ chào bạn! Tiệm hoa {shopName} đã nhận được tin nhắn. Bạn đang quan tâm đến mẫu hoa tươi nào hoặc cần giao gấp vào khung giờ nào ạ? Tiệm sẵn sàng tư vấn ngay!',
+        'Cảm ơn bạn đã ghé thăm gian hàng {shopName}! Tiệm cam kết hoa tươi 100% cắt cành trong ngày, giao hỏa tốc 45p - 2h và đền bù 100% nếu có bất kỳ lỗi dập cánh nào. Bạn cần tiệm hỗ trợ gì thêm không ạ?',
+        'Xin chào! {shopName} rất vui được đồng hành cùng bạn gửi trao yêu thương qua những đóa hoa tươi rạng rỡ nhất. Bạn muốn đặt hoa giao đến khu vực nào tại Hà Nội hay các tỉnh lân cận ạ?'
+    ]
+};
+
+function getAIChatResponse(message, shopName) {
+    const msg = message.toLowerCase();
+    let category = 'default';
+    if (/giá|bao nhiêu|tiền|chi phí|rẻ|đắt|ngân sách|bảng giá/.test(msg)) category = 'price';
+    else if (/giao|ship|vận chuyển|nhanh|hỏa tốc|bao lâu|mấy giờ|khung giờ/.test(msg)) category = 'delivery';
+    else if (/tươi|chất lượng|héo|bảo quản|nguồn gốc|đà lạt/.test(msg)) category = 'fresh';
+    else if (/custom|thiết kế|riêng|yêu cầu|tone màu|đổi màu|phong cách/.test(msg)) category = 'customize';
+    else if (/sinh nhật|birthday|sinh nhat|tuổi mới/.test(msg)) category = 'birthday';
+    else if (/cưới|đám cưới|wedding|cô dâu|chú rể|cầm tay/.test(msg)) category = 'wedding';
+    else if (/mẹo|giữ|tươi lâu|cắt gốc|chrysal|chăm sóc/.test(msg)) category = 'care';
+    else if (/voucher|mã|giảm giá|khuyến mãi|ưu đãi|deal|discount/.test(msg)) category = 'voucher';
+
+    const responses = AI_CHAT_RESPONSES[category];
+    const chosen = responses[Math.floor(Math.random() * responses.length)];
+    return '🌸 ' + chosen.replace(/{shopName}/g, shopName);
+}
+
+function handleSendChatMessage(e) {
+    if (e && e.preventDefault) e.preventDefault();
+    const input = document.getElementById('chat-input-text');
+    if (!input) return;
     const text = input.value.trim();
     if (!text) return;
 
-    const container = document.getElementById('chat-messages-container');
-    const userBubble = document.createElement('div');
-    userBubble.className = 'chat-bubble user';
-    userBubble.innerText = text;
-    container.appendChild(userBubble);
+    if (!currentChatVendor) currentChatVendor = VENDORS[0];
+    const vId = currentChatVendor.id;
+
+    if (!chatHistories[vId]) chatHistories[vId] = [];
+
+    const now = new Date();
+    const timeStr = now.getHours().toString().padStart(2, '0') + ':' + now.getMinutes().toString().padStart(2, '0');
+
+    // Add user message to this vendor's chat history
+    chatHistories[vId].push({
+        sender: 'user',
+        text: text,
+        time: timeStr
+    });
+
     input.value = '';
+    renderChatMessages(vId);
 
+    // AI Bot Thinking & Realistic Reply
     setTimeout(() => {
-        const botBubble = document.createElement('div');
-        botBubble.className = 'chat-bubble bot';
-        botBubble.innerText = `🌸 Dạ chào bạn! ${currentChatVendor.shopName} đã nhận được tin nhắn. Shop sẽ cắm hoa tươi mới và giao hỏa tốc tận tay bạn theo đúng yêu cầu ạ!`;
-        container.appendChild(botBubble);
-        container.scrollTop = container.scrollHeight;
-    }, 800);
+        const botReply = getAIChatResponse(text, currentChatVendor.shopName);
+        chatHistories[vId].push({
+            sender: 'bot',
+            text: botReply,
+            time: timeStr
+        });
+        saveState();
+        renderChatMessages(vId);
+    }, 600);
 
-    container.scrollTop = container.scrollHeight;
+    saveState();
 }
 
 function closeModal(id) {
     const el = document.getElementById(id);
     if (el) el.classList.add('hidden');
+}
+
+function openModal(id) {
+    if (id === 'florist-chat-modal') {
+        openFloristChat();
+        return;
+    }
+    if (id === 'my-orders-modal') {
+        openMyOrdersModal();
+        return;
+    }
+    if (id === 'wishlist-modal') {
+        openWishlistModal();
+        return;
+    }
+    if (id === 'vendor-register-modal') {
+        openVendorRegistrationModal();
+        return;
+    }
+    if (id === 'privacy-gdpr-modal') {
+        openPrivacyModal();
+        return;
+    }
+    const el = document.getElementById(id);
+    if (el) {
+        el.classList.remove('hidden');
+        if (typeof lucide !== 'undefined') lucide.createIcons();
+    }
+}
+
+function shareSocial(platform) {
+    const url = window.location.href;
+    if (platform === 'facebook') {
+        window.open('https://www.facebook.com/sharer/sharer.php?u=' + encodeURIComponent(url), '_blank', 'width=600,height=400');
+    } else {
+        copyProductLink();
+    }
+}
+
+function copyProductLink() {
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(window.location.href).then(() => {
+            showToast('🔗 Đã sao chép liên kết sản phẩm!');
+        }).catch(() => {
+            showToast('🔗 Đã sao chép liên kết sản phẩm!');
+        });
+    } else {
+        showToast('🔗 Đã sao chép liên kết sản phẩm!');
+    }
 }
 
 function scrollToShop() {
